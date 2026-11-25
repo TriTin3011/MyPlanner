@@ -5,6 +5,8 @@ import type { DayProgressDto } from '../../api/types'
 import { AddTaskInput } from '../../components/AddTaskInput'
 import { INTL_LOCALE } from '../../i18n/languages'
 import { addDays, getMonthCalendarGrid, parseDateKey, startOfWeek, type CalendarDay } from '../../lib/dates'
+import { holidaysFromDateKey } from '../../lib/holidays'
+import { lunarFromDateKey } from '../../lib/lunar'
 import { useSettings } from '../../store/settings'
 import { getWeekdays } from '../recurring/weekdays'
 import { useDayProgress, useTasksRange } from './hooks'
@@ -107,6 +109,7 @@ export function PlanningCalendarBlock({ today, onAddTask, addPending }: Planning
   const selectedDoneCount = selectedTasks.filter((task) => task.done).length
   const isSelectedToday = selectedDate === today
 
+  const selectedHolidays = holidaysFromDateKey(selectedDate)
   const formattedSelectedDay = fmt(selectedDate)
   const formattedTomorrow = fmt(tomorrow)
 
@@ -194,6 +197,24 @@ export function PlanningCalendarBlock({ today, onAddTask, addPending }: Planning
             const isSelected = day.date === selectedDate
             const isToday = day.date === today
             const hasDeadline = progress?.hasDeadline ?? false
+            // Âm lịch là phép đổi lịch thuần, không phụ thuộc dữ liệu, nên FE tự tính (SPEC §6.6).
+            const lunar = lunarFromDateKey(day.date)
+            const lunarParams = { day: lunar.day, month: lunar.month }
+            const lunarText =
+              lunar.day === 1
+                ? t(lunar.leap ? 'today.calendar.lunarMonthStartLeap' : 'today.calendar.lunarMonthStart', lunarParams)
+                : String(lunar.day)
+            const lunarAria = t(lunar.leap ? 'today.calendar.lunarAriaLeap' : 'today.calendar.lunarAria', lunarParams)
+            const holidays = holidaysFromDateKey(day.date)
+            const holidayNames = holidays.map((h) => t(`today.calendar.holiday.${h.id}`)).join(', ')
+            const isDayOff = holidays.some((h) => h.dayOff)
+            // Lễ nghỉ: số ngày đỏ; lễ kỷ niệm: xanh. Ô đang chọn (nền xanh) và ô ngoài tháng giữ màu sẵn có.
+            const holidayColor =
+              holidays.length === 0 || isSelected || !day.isCurrentMonth
+                ? ''
+                : isDayOff
+                  ? 'text-danger'
+                  : 'text-primary'
 
             return (
               <button
@@ -201,10 +222,11 @@ export function PlanningCalendarBlock({ today, onAddTask, addPending }: Planning
                 type="button"
                 role="gridcell"
                 aria-selected={isSelected}
-                aria-label={t(
+                aria-label={`${t(
                   hasDeadline ? 'today.calendar.cellAriaDeadline' : 'today.calendar.cellAria',
                   { date: fmt(day.date), count: taskCount },
-                )}
+                )}, ${lunarAria}${holidayNames ? `, ${holidayNames}` : ''}`}
+                title={holidayNames || undefined}
                 onClick={() => setSelectedDate(day.date)}
                 className={`relative flex min-h-[58px] sm:min-h-[68px] flex-col items-center justify-between rounded-lg p-1.5 text-center transition-all focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none ${
                   isSelected
@@ -216,9 +238,20 @@ export function PlanningCalendarBlock({ today, onAddTask, addPending }: Planning
                         : 'bg-transparent text-ink-muted/40 hover:bg-accent-tint/30'
                 }`}
               >
-                <div className="flex w-full items-center justify-between px-0.5">
-                  <span className={`text-xs sm:text-sm font-bold ${isSelected ? 'text-white' : ''}`}>
-                    {day.dayNumber}
+                <div className="flex w-full items-start justify-between px-0.5">
+                  <span className="flex flex-col items-start leading-tight">
+                    <span className={`text-xs sm:text-sm font-bold ${isSelected ? 'text-white' : holidayColor}`}>
+                      {day.dayNumber}
+                    </span>
+                    {/* Ngày âm: chữ nhỏ, mờ; mùng 1 đậm hơn chút để thấy chỗ sang tháng âm mới. */}
+                    <span
+                      aria-hidden="true"
+                      className={`text-[8px] sm:text-[9px] ${
+                        lunar.day === 1 ? 'font-bold opacity-80' : 'font-medium opacity-55'
+                      }`}
+                    >
+                      {lunarText}
+                    </span>
                   </span>
                   {hasDeadline && (
                     <Flag
@@ -267,6 +300,21 @@ export function PlanningCalendarBlock({ today, onAddTask, addPending }: Planning
             {t('today.calendar.planTomorrow', { date: formattedTomorrow })}
           </button>
         </div>
+
+        {selectedHolidays.length > 0 && (
+          <p className="mb-2 flex flex-wrap gap-1.5">
+            {selectedHolidays.map((h) => (
+              <span
+                key={h.id}
+                className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                  h.dayOff ? 'bg-danger-bg text-danger' : 'bg-accent-soft text-primary'
+                }`}
+              >
+                {t(`today.calendar.holiday.${h.id}`)}
+              </span>
+            ))}
+          </p>
+        )}
 
         {isSelectedToday ? (
           <p className="text-xs text-ink-muted">

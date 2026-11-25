@@ -113,9 +113,12 @@ describe('PlanningCalendarBlock', () => {
       <PlanningCalendarBlock today="2026-11-22" onAddTask={vi.fn()} addPending={false} />,
     )
 
-    expect(await screen.findByRole('gridcell', { name: 'Ngày 25/11, 3 việc, có hạn mục tiêu' })).not.toBeNull()
+    expect(await screen.findByRole('gridcell', { name: 'Ngày 25/11, 3 việc, có hạn mục tiêu, âm lịch 17/10' })).not.toBeNull()
     expect(get).toHaveBeenCalledWith('/dashboard/days', {
       params: { from: '2026-10-26', to: '2026-12-06' },
     })
+    // Ngày lễ tính ở FE: 20/11 có tên lễ trong nhãn và tooltip
+    const teachersDay = screen.getByRole('gridcell', { name: /^Ngày 20\/11, .*Nhà giáo Việt Nam$/ })
+    expect(teachersDay.getAttribute('title')).toBe('Nhà giáo Việt Nam')
   })
 })
