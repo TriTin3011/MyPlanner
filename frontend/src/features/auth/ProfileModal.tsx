@@ -11,7 +11,7 @@ import { useCurrentUser, useDeleteAvatar, useUploadAvatar } from './useProfile'
 const MAX_BYTES = 5 * 1024 * 1024
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const BUTTON_CLASS =
-  'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border-2 border-ink px-4 text-sm font-bold hover:bg-accent-tint disabled:cursor-not-allowed disabled:opacity-60'
+  'inline-flex min-h-11 cursor-pointer items-center gap-2 sketch px-4 text-sm font-bold hover:bg-accent-tint disabled:cursor-not-allowed disabled:opacity-60'
 
 // Hồ sơ người dùng và đổi ảnh đại diện. Kiểm tra ở đây chỉ để báo lỗi sớm; server mới là nơi quyết định file có hợp lệ không.
 export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => void }) {

@@ -5,7 +5,7 @@ import { clampOffset, type CropOffset, cropScale, cropSource, type ImageSize, MA
 const VIEWPORT = 240
 const OUTPUT = 512
 const KEY_STEP = 10
-const BUTTON_CLASS = 'min-h-11 cursor-pointer rounded-xl border-2 border-ink px-4 text-sm font-bold'
+const BUTTON_CLASS = 'min-h-11 cursor-pointer sketch px-4 text-sm font-bold'
 
 // Cắt ảnh ngay trên trình duyệt bằng canvas, nên server chỉ nhận một ảnh vuông 512px đã gọn nhẹ.
 export function AvatarCropper({
@@ -131,7 +131,7 @@ export function AvatarCropper({
         onPointerCancel={endDrag}
         onKeyDown={onKeyDown}
         style={{ width: VIEWPORT, height: VIEWPORT }}
-        className="relative shrink-0 cursor-grab touch-none overflow-hidden rounded-xl border-2 border-ink bg-accent-tint select-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none active:cursor-grabbing"
+        className="relative shrink-0 cursor-grab touch-none overflow-hidden sketch bg-accent-tint select-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none active:cursor-grabbing"
       >
         {url && (
           <img

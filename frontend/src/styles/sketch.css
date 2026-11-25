@@ -120,27 +120,33 @@
   }
 }
 
-/* Điện thoại: viền mỏng hơn (SPEC §3.4) */
-@media (max-width: 767px) {
-  .sketch {
-    border-width: 1.5px;
-    box-shadow: 1px 2px 0 0 var(--sketch-ink);
-  }
-}
-
 /*
-  Nét vẽ tay do components/SketchBorders sinh theo đúng kích thước thẻ.
-  Dùng border-image vì nó không trôi khi thẻ cuộn và không bị overflow của chính thẻ cắt.
-  Số 9 và 3px phải khớp SKETCH_SLICE, SKETCH_OUTSET trong lib/sketchStroke.ts.
+  Các quy tắc dưới cũng nằm trong @layer components: nếu để ngoài layer, `box-shadow: none`
+  sẽ thắng mọi class tiện ích và nuốt mất vòng focus `ring-*` của Tailwind (ring vẽ bằng box-shadow).
 */
-.sketch[data-sketched] {
-  border-image: var(--sketch-stroke) 9 / 9px / 3px stretch;
-  box-shadow: none;
-}
+@layer components {
+  /* Điện thoại: viền mỏng hơn (SPEC §3.4) */
+  @media (max-width: 767px) {
+    .sketch {
+      border-width: 1.5px;
+      box-shadow: 1px 2px 0 0 var(--sketch-ink);
+    }
+  }
 
-/* Điện thoại: khung chính tràn sát mép màn hình nên không vẽ nét quanh nó. */
-@media (max-width: 767px) {
-  main.sketch[data-sketched] {
-    border-image: none;
+  /*
+    Nét vẽ tay do components/SketchBorders sinh theo đúng kích thước thẻ.
+    Dùng border-image vì nó không trôi khi thẻ cuộn và không bị overflow của chính thẻ cắt.
+    Số 9 và 3px phải khớp SKETCH_SLICE, SKETCH_OUTSET trong lib/sketchStroke.ts.
+  */
+  .sketch[data-sketched] {
+    border-image: var(--sketch-stroke) 9 / 9px / 3px stretch;
+    box-shadow: none;
+  }
+
+  /* Điện thoại: khung chính tràn sát mép màn hình nên không vẽ nét quanh nó. */
+  @media (max-width: 767px) {
+    main.sketch[data-sketched] {
+      border-image: none;
+    }
   }
 }

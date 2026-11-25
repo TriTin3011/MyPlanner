@@ -43,7 +43,7 @@ export function AddTaskInput({
       <form
         onSubmit={handleSubmit}
         aria-busy={pending}
-        className="flex min-h-11 items-center rounded-xl border-2 border-ink bg-surface focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2"
+        className="flex min-h-11 items-center sketch bg-surface focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2"
       >
         <label htmlFor={inputId} className="sr-only">
           {t('common.addTask.label')}

@@ -32,7 +32,7 @@ const MODES: PomodoroMode[] = ['focus', 'break']
 const RADIUS = 92
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 const ICON_BUTTON =
-  'grid size-12 shrink-0 cursor-pointer place-items-center rounded-xl border-2 border-ink bg-surface hover:bg-accent-tint focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none'
+  'grid size-12 shrink-0 cursor-pointer place-items-center sketch bg-surface hover:bg-accent-tint focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none'
 
 export function PomodoroModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation()
@@ -151,7 +151,7 @@ function PomodoroPanel() {
             if (running) timer.pause()
             else timer.start()
           }}
-          className="flex min-h-12 min-w-36 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-ink bg-primary px-5 font-bold text-white hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none"
+          className="flex min-h-12 min-w-36 cursor-pointer items-center justify-center gap-2 sketch bg-primary px-5 font-bold text-white hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none"
         >
           {running ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
           {running ? t('pomodoro.pause') : timer.pausedMs !== null ? t('pomodoro.resume') : t('pomodoro.start')}
@@ -167,7 +167,7 @@ function PomodoroPanel() {
         </button>
       </div>
 
-      <div className="divide-y-2 divide-dashed divide-[var(--grid-line)] rounded-xl border-2 border-ink px-3">
+      <div className="divide-y-2 divide-dashed divide-[var(--grid-line)] sketch px-3">
         {MODES.map((mode) => {
           const label = t(`pomodoro.label.${mode}`)
           const minutes = minutesOf(timer, mode)

@@ -22,7 +22,6 @@ interface TodayTasksBlockProps {
   onAdd: (title: string) => Promise<void>
   noteContent?: string
   onSaveNote?: (content: string) => Promise<void>
-  isSavingNote?: boolean
   // Trang dựng bộ thao tác menu ⋯ cho từng task (đổi tag, thêm bước con, đổi ngày, xoá).
   menuFor?: (task: TaskDto) => TaskItemMenuActions
   // Nút "↻ Việc lặp lại N" (SPEC §6.3): undefined thì ẩn nút.
@@ -45,7 +44,6 @@ export function TodayTasksBlock({
   onAdd,
   noteContent,
   onSaveNote,
-  isSavingNote,
   menuFor,
   recurringCount,
   onOpenRecurring,
@@ -134,7 +132,6 @@ export function TodayTasksBlock({
       <NoteCollapsible
         initialContent={noteContent}
         onSave={onSaveNote ?? (() => Promise.resolve())}
-        disabled={isSavingNote}
       />
     </section>
   )

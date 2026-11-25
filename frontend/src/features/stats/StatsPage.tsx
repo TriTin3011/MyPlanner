@@ -47,7 +47,7 @@ export function StatsPage() {
         options={STATS_RANGES}
         onChange={setRange}
         icon={<Calendar size={15} className="shrink-0 text-primary" aria-hidden="true" />}
-        className="min-h-11 min-w-36 rounded-lg border-2 border-ink bg-surface px-3 text-sm shadow-[2px_2px_0_0_var(--sketch-ink)] hover:bg-accent-tint"
+        className="min-h-11 min-w-36 sketch bg-surface px-3 text-sm hover:bg-accent-tint"
       />
     </header>
   )

@@ -71,7 +71,7 @@ export function TodayLayoutModal({ open, onClose }: { open: boolean; onClose: ()
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 cursor-pointer rounded-xl border-2 border-ink bg-primary px-5 text-sm font-bold text-white hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none"
+            className="min-h-11 cursor-pointer sketch bg-primary px-5 text-sm font-bold text-white hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none"
           >
             {t('common.done')}
           </button>

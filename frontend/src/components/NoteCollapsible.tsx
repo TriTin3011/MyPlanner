@@ -36,10 +36,14 @@ export function NoteCollapsible({
   const contentId = useId()
   const textareaId = useId()
 
-  // Đồng bộ khi initialContent từ server thay đổi (theo chuẩn React: adjust state during render)
+  // Ô đang được gõ thì giữ nguyên: không khoá, không chép đè, chỉ thôi khi người dùng bấm ra ngoài (blur).
+  const [isEditing, setIsEditing] = useState(false)
+
+  // Đồng bộ khi initialContent từ server thay đổi (theo chuẩn React: adjust state during render).
+  // Lúc đang gõ thì bỏ qua: server trả về bản vừa lưu, chép đè sẽ làm mất chữ gõ thêm trong lúc lưu.
   if (prevInitialContent !== initialContent) {
     setPrevInitialContent(initialContent)
-    if (status !== 'saving' && status !== 'error') {
+    if (!isEditing && status !== 'saving' && status !== 'error') {
       setContent(initialContent)
       setSavedContent(initialContent)
     }
@@ -79,6 +83,7 @@ export function NoteCollapsible({
   }
 
   function handleBlur() {
+    setIsEditing(false)
     if (debounceTimer.current) {
       clearTimeout(debounceTimer.current)
       debounceTimer.current = null
@@ -147,6 +152,7 @@ export function NoteCollapsible({
             id={textareaId}
             value={content}
             onChange={handleChange}
+            onFocus={() => setIsEditing(true)}
             onBlur={handleBlur}
             disabled={disabled}
             placeholder={resolvedTextareaPlaceholder}

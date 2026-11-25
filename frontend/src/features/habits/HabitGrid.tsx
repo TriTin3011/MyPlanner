@@ -295,7 +295,7 @@ function AddHabitForm({ isAdding, onAdd }: { isAdding: boolean; onAdd: HabitGrid
     <form
       onSubmit={handleSubmit}
       aria-busy={isAdding}
-      className="mt-3 flex min-h-11 overflow-hidden rounded-xl border-2 border-ink bg-surface focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2"
+      className="mt-3 flex min-h-11 overflow-hidden sketch bg-surface focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2"
     >
       <label htmlFor={inputId} className="sr-only">
         {t('habits.grid.newHabitLabel')}

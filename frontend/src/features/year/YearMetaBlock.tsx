@@ -51,7 +51,7 @@ export function YearMetaBlock({ keyword: initialKeyword, vision: initialVision, 
 
   const labelClass = 'block text-xs font-extrabold tracking-wide text-ink-muted uppercase'
   const fieldClass =
-    'mt-1.5 w-full rounded-xl border-2 border-ink bg-surface px-3 text-ink placeholder:text-ink-muted focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:outline-none'
+    'mt-1.5 w-full sketch bg-surface px-3 text-ink placeholder:text-ink-muted focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:outline-none'
 
   return (
     <section aria-label={t('year.meta.sectionAria')} className={`sketch bg-[var(--surface)] p-3.5 lg:p-5 ${className}`}>

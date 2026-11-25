@@ -25,7 +25,7 @@ export function LanguageSwitcher({ compact = false, mini = false }: { compact?: 
       >
         <span
           aria-hidden="true"
-          className="rounded-md border-2 border-ink px-1.5 py-0.5 text-[10px] leading-none font-extrabold text-primary-ink group-hover:bg-accent-tint"
+          className="sketch rounded-md px-1.5 py-0.5 text-[10px] leading-none font-extrabold text-primary-ink group-hover:bg-accent-tint"
         >
           {LANGUAGE_NAMES[language].code}
         </span>

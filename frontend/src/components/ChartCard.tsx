@@ -136,7 +136,7 @@ export function ChartCard({
                 {showInfo && (
                   <div
                     role="tooltip"
-                    className="absolute left-0 top-full z-20 mt-1 w-64 rounded-lg border border-[var(--line)] bg-[var(--surface)] p-2.5 text-xs text-ink shadow-lg"
+                    className="absolute left-0 top-full z-20 mt-1 w-64 sketch bg-[var(--surface)] p-2.5 text-xs text-ink"
                   >
                     {infoTooltip}
                   </div>
@@ -155,7 +155,7 @@ export function ChartCard({
               options={rangeOptions}
               onChange={(next) => onRangeChange?.(next)}
               icon={<Calendar size={14} className="shrink-0 text-primary" aria-hidden="true" />}
-              className="min-h-9 min-w-28 rounded-lg border-2 border-ink bg-surface px-2.5 text-xs hover:bg-accent-tint"
+              className="min-h-9 min-w-28 sketch bg-surface px-2.5 text-xs hover:bg-accent-tint"
             />
           )}
         </div>

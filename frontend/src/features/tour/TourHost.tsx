@@ -165,7 +165,7 @@ function TourDialog({ userName }: { userName: string | null }) {
 
       <div
         ref={cardRef}
-        className="tour__card rounded-2xl border-2 border-[var(--ink)] bg-surface p-3.5 text-ink shadow-[4px_4px_0_0_var(--ink)]"
+        className="tour__card sketch bg-surface p-3.5 text-ink"
         style={{ transform: `translate(${cardPosition.x}px, ${cardPosition.y}px)` }}
       >
         <div className="flex items-start gap-2.5">

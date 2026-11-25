@@ -179,7 +179,7 @@ export function GoalDrawer(props: GoalDrawerProps) {
 
 // Cùng kiểu ô "Thêm việc cho hôm nay" (components/AddTaskInput): viền mực đậm, bo xl, vòng focus màu chính.
 const inputClass =
-  'min-h-11 min-w-0 w-full rounded-xl border-2 border-ink bg-surface px-3 text-base text-ink placeholder:text-ink-muted focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none'
+  'min-h-11 min-w-0 w-full sketch bg-surface px-3 text-base text-ink placeholder:text-ink-muted focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none'
 
 function initialForm(mode: GoalDrawerProps['mode'], goal: GoalDto | undefined, today: string): GoalFormValues {
   if (mode === 'edit' && goal) {
@@ -650,7 +650,7 @@ function DraftSteps({ steps, onChange }: { steps: string[]; onChange(steps: stri
         </ol>
       )}
       {/* Giống hệt ô "Thêm việc cho hôm nay": viền nằm ở khung ngoài, nút + là ô vuông nhạt nằm gọn bên trong. */}
-      <div className="flex min-h-11 items-center rounded-xl border-2 border-ink bg-surface focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2">
+      <div className="flex min-h-11 items-center sketch bg-surface focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2">
         <label htmlFor={inputId} className="sr-only">
           {t('goals.drawer.newStepLabel')}
         </label>
@@ -896,7 +896,7 @@ function SortableStep({
           value={step.deadline ?? ''}
           onChange={(event) => update({ deadline: event.target.value || null })}
           aria-label={t('goals.drawer.stepDeadlineAria', { title: step.title })}
-          className="min-h-11 min-w-0 max-w-full rounded-xl border-2 border-ink bg-surface px-2 text-sm focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none"
+          className="min-h-11 min-w-0 max-w-full sketch bg-surface px-2 text-sm focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none"
         />
         {isStepOverdue(step, today) && <span className="text-xs font-bold text-danger">{t('goals.drawer.stepOverdue')}</span>}
       </div>
@@ -933,7 +933,7 @@ function AddStepForm({ onAddStep }: Pick<GoalDrawerProps, 'onAddStep'>) {
         value={title}
         onChange={(event) => setTitle(event.target.value)}
         placeholder={t('goals.drawer.newStepPlaceholder')}
-        className="col-span-2 min-h-11 min-w-0 rounded-xl border-2 border-ink bg-surface px-3 text-base focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none sm:col-span-1"
+        className="col-span-2 min-h-11 min-w-0 sketch bg-surface px-3 text-base focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none sm:col-span-1"
       />
       <label htmlFor={deadlineId} className="sr-only">
         {t('goals.drawer.newStepDeadlineLabel')}
@@ -943,7 +943,7 @@ function AddStepForm({ onAddStep }: Pick<GoalDrawerProps, 'onAddStep'>) {
         type="date"
         value={deadline}
         onChange={(event) => setDeadline(event.target.value)}
-        className="min-h-11 min-w-0 w-full rounded-xl border-2 border-ink bg-surface px-2 text-sm focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none"
+        className="min-h-11 min-w-0 w-full sketch bg-surface px-2 text-sm focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none"
       />
       <button
         type="submit"

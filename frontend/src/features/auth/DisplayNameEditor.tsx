@@ -67,7 +67,7 @@ export function DisplayNameEditor() {
             event.stopPropagation()
             cancel()
           }}
-          className="min-h-11 w-full min-w-0 rounded-xl border-2 border-ink bg-surface px-3 font-bold focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+          className="min-h-11 w-full min-w-0 sketch bg-surface px-3 font-bold focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
         />
         <button type="submit" aria-label={t('auth.saveName')} title={t('auth.saveName')} disabled={update.isPending} className={`${ICON_BUTTON} text-primary`}>
           <Check size={18} aria-hidden />

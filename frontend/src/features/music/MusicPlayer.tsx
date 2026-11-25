@@ -345,7 +345,7 @@ export function MusicPlayer({
                 setDraft(event.target.value)
                 setInvalid(false)
               }}
-              className="mt-1 min-h-11 w-full rounded-xl border-2 border-ink bg-surface px-3 text-sm font-normal text-ink"
+              className="mt-1 min-h-11 w-full sketch bg-surface px-3 text-sm font-normal text-ink"
             />
           </label>
           {invalid ? (
@@ -370,7 +370,7 @@ export function MusicPlayer({
             )}
             <button
               type="submit"
-              className="min-h-11 cursor-pointer rounded-xl border-2 border-ink bg-primary px-5 text-sm font-bold text-white"
+              className="min-h-11 cursor-pointer sketch bg-primary px-5 text-sm font-bold text-white"
             >
               {t('music.save')}
             </button>
@@ -391,7 +391,7 @@ export function MusicPlayer({
             referrerPolicy="strict-origin-when-cross-origin"
             onLoad={onFrameLoad}
             // Lúc kéo, con trỏ đi qua iframe sẽ bị trang con nuốt sự kiện nên tạm tắt tương tác.
-            className={`block w-full rounded-xl border-2 border-ink ${frameHeight === null ? 'aspect-video min-h-[204px]' : ''} ${dragging ? 'pointer-events-none' : ''}`}
+            className={`block w-full sketch ${frameHeight === null ? 'aspect-video min-h-[204px]' : ''} ${dragging ? 'pointer-events-none' : ''}`}
             style={frameHeight === null ? undefined : { height: frameHeight }}
           />
           {expanded && (
@@ -404,7 +404,7 @@ export function MusicPlayer({
               onPointerUp={endGesture}
               onPointerCancel={endGesture}
               onKeyDown={onResizeKey}
-              className="absolute -right-1.5 -bottom-1.5 grid size-8 cursor-nwse-resize touch-none place-items-center rounded-lg border-2 border-ink bg-surface text-ink hover:bg-accent-tint focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+              className="absolute -right-1.5 -bottom-1.5 grid size-8 cursor-nwse-resize touch-none place-items-center sketch bg-surface text-ink hover:bg-accent-tint focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
             >
               <MoveDiagonal2 size={14} className="rotate-90" aria-hidden />
             </button>

@@ -165,7 +165,6 @@ export function TodayPage() {
         onSaveNote={async (content) => {
           await saveDayNote.mutateAsync({ date: today, content })
         }}
-        isSavingNote={saveDayNote.isPending}
         menuFor={todayTaskMenu}
         recurringCount={recurring.data?.filter((r) => r.active).length}
         onOpenRecurring={() => setRecurringOpen(true)}
