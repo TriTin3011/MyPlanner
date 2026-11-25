@@ -1,9 +1,9 @@
 using Microsoft.Extensions.Options;
-using MyPlanner.BLL.Auth;
+using MyPlanner.BLL.Features.Auth;
 using MyPlanner.BLL.Common;
 using MyPlanner.Core.Dtos;
 using MyPlanner.Core.Entities;
-using MyPlanner.DAL.Auth;
+using MyPlanner.DAL.Features.Auth;
 
 namespace MyPlanner.BLL.Tests;
 

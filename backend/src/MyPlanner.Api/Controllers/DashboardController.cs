@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using MyPlanner.BLL.Dashboard;
+using MyPlanner.BLL.Features.Dashboard;
 using MyPlanner.Core.Domain;
 using MyPlanner.Core.Dtos;
 

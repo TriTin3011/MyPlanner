@@ -2,16 +2,16 @@ using System.Text.Json;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Identity;
-using MyPlanner.BLL.Auth;
-using MyPlanner.BLL.Data;
+using MyPlanner.BLL.Features.Auth;
+using MyPlanner.BLL.Features.Data;
 using MyPlanner.Core.Entities;
-using MyPlanner.BLL.Dashboard;
-using MyPlanner.BLL.Goals;
-using MyPlanner.BLL.Habits;
-using MyPlanner.BLL.Health;
-using MyPlanner.BLL.Notes;
-using MyPlanner.BLL.Stats;
-using MyPlanner.BLL.Tasks;
+using MyPlanner.BLL.Features.Dashboard;
+using MyPlanner.BLL.Features.Goals;
+using MyPlanner.BLL.Features.Habits;
+using MyPlanner.BLL.Features.Health;
+using MyPlanner.BLL.Features.Notes;
+using MyPlanner.BLL.Features.Stats;
+using MyPlanner.BLL.Features.Tasks;
 using MyPlanner.DAL;
 
 namespace MyPlanner.BLL;
@@ -39,7 +39,7 @@ public static class DependencyInjection
         services.AddScoped<IDataService, DataService>();
         services.AddScoped<ISeedService, SeedService>();
         services.AddScoped<IStatsService, StatsService>();
-        services.AddScoped<Focus.IFocusService, Focus.FocusService>();
+        services.AddScoped<Features.Focus.IFocusService, Features.Focus.FocusService>();
 
         // Đăng nhập: PasswordHasher và bộ ký JWT không giữ trạng thái theo request nên dùng singleton.
         services.AddSingleton<IPasswordHasher<AppUser>, PasswordHasher<AppUser>>();
@@ -47,7 +47,7 @@ public static class DependencyInjection
         services.AddSingleton<IGoogleTokenVerifier, GoogleTokenVerifier>();
         services.AddScoped<ISessionService, SessionService>();
         services.AddScoped<IAuthService, AuthService>();
-        services.AddScoped<Profile.IProfileService, Profile.ProfileService>();
+        services.AddScoped<Features.Profile.IProfileService, Features.Profile.ProfileService>();
 
         // FluentValidation: quét assembly BLL, đăng ký mọi AbstractValidator<T>. ValidationFilter (Api) gọi chúng trước mỗi action.
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);

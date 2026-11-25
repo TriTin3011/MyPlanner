@@ -1,13 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using MyPlanner.DAL.Auth;
-using MyPlanner.DAL.Data;
-using MyPlanner.DAL.Goals;
-using MyPlanner.DAL.Habits;
-using MyPlanner.DAL.Health;
-using MyPlanner.DAL.Notes;
-using MyPlanner.DAL.Stats;
-using MyPlanner.DAL.Tasks;
+using MyPlanner.DAL.Features.Auth;
+using MyPlanner.DAL.Features.Data;
+using MyPlanner.DAL.Features.Goals;
+using MyPlanner.DAL.Features.Habits;
+using MyPlanner.DAL.Features.Health;
+using MyPlanner.DAL.Features.Notes;
+using MyPlanner.DAL.Features.Stats;
+using MyPlanner.DAL.Features.Tasks;
 
 namespace MyPlanner.DAL;
 
@@ -32,7 +32,7 @@ public static class DependencyInjection
         services.AddScoped<IStatsRepository, StatsRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
-        services.AddScoped<Focus.IFocusRepository, Focus.FocusRepository>();
+        services.AddScoped<Features.Focus.IFocusRepository, Features.Focus.FocusRepository>();
         services.AddSingleton<MyPlanner.Core.Storage.IFileStorage, Storage.S3FileStorage>();
 
         return services;

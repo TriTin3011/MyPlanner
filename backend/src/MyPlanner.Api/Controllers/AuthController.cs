@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using MyPlanner.BLL.Auth;
-using MyPlanner.BLL.Profile;
+using MyPlanner.BLL.Features.Auth;
+using MyPlanner.BLL.Features.Profile;
 using MyPlanner.Core.Dtos;
 
 namespace MyPlanner.Api.Controllers;

@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MyPlanner.BLL.Health;
+using MyPlanner.BLL.Features.Health;
 using MyPlanner.Core.Dtos;
 
 namespace MyPlanner.Api.Controllers;

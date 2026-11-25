@@ -1,11 +1,11 @@
 using System.Globalization;
-using MyPlanner.BLL.Dashboard;
+using MyPlanner.BLL.Features.Dashboard;
 using MyPlanner.Core.Dtos;
 using MyPlanner.Core.Entities;
-using MyPlanner.DAL.Goals;
-using MyPlanner.DAL.Habits;
-using MyPlanner.DAL.Notes;
-using MyPlanner.DAL.Tasks;
+using MyPlanner.DAL.Features.Goals;
+using MyPlanner.DAL.Features.Habits;
+using MyPlanner.DAL.Features.Notes;
+using MyPlanner.DAL.Features.Tasks;
 
 namespace MyPlanner.BLL.Tests;
 

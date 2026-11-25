@@ -1,7 +1,7 @@
-using MyPlanner.BLL.Stats;
+using MyPlanner.BLL.Features.Stats;
 using MyPlanner.Core.Domain;
 using MyPlanner.Core.Dtos;
-using MyPlanner.DAL.Stats;
+using MyPlanner.DAL.Features.Stats;
 
 namespace MyPlanner.BLL.Tests;
 

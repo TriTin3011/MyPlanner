@@ -11,7 +11,7 @@ using Microsoft.IdentityModel.Tokens;
 using MyPlanner.Api.Common;
 using MyPlanner.Api.Controllers;
 using MyPlanner.BLL;
-using MyPlanner.BLL.Auth;
+using MyPlanner.BLL.Features.Auth;
 using MyPlanner.BLL.Localization;
 using Scalar.AspNetCore;
 

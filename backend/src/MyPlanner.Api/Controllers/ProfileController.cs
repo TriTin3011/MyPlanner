@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using MyPlanner.BLL.Profile;
+using MyPlanner.BLL.Features.Profile;
 using MyPlanner.Core.Dtos;
 
 namespace MyPlanner.Api.Controllers;

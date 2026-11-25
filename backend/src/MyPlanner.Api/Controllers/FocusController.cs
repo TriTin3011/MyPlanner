@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using MyPlanner.BLL.Focus;
+using MyPlanner.BLL.Features.Focus;
 using MyPlanner.BLL.Localization;
 using MyPlanner.Core.Dtos;
 

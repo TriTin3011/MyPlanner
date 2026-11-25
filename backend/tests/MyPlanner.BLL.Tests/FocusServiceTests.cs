@@ -1,8 +1,8 @@
 using MyPlanner.BLL.Common;
-using MyPlanner.BLL.Focus;
+using MyPlanner.BLL.Features.Focus;
 using MyPlanner.Core.Dtos;
 using MyPlanner.Core.Entities;
-using MyPlanner.DAL.Focus;
+using MyPlanner.DAL.Features.Focus;
 
 namespace MyPlanner.BLL.Tests;
 

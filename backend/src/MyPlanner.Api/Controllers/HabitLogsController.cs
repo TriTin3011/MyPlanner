@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using MyPlanner.BLL.Habits;
+using MyPlanner.BLL.Features.Habits;
 using MyPlanner.Core.Dtos;
 
 namespace MyPlanner.Api.Controllers;
