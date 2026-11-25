@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 using System.Windows;
 using Microsoft.Web.WebView2.Core;
@@ -35,7 +36,16 @@ internal sealed class PomodoroBridge
         switch (type)
         {
             case "pomodoro-notify":
-                ShowNotice(Text(message, "title", MaxLabel), Text(message, "body", MaxBody));
+                // Thông báo chỉ là phần phụ: lỗi ở đây (thiếu assembly, Windows tắt thông báo) không được làm sập app.
+                // Message đến từ handler async void, nên ngoại lệ thoát ra ngoài là kết thúc tiến trình.
+                try
+                {
+                    ShowNotice(Text(message, "title", MaxLabel), Text(message, "body", MaxBody));
+                }
+                catch (Exception ex) when (ex is not (KeyNotFoundException or InvalidOperationException))
+                {
+                    Trace.TraceWarning($"Pomodoro notice failed: {ex.Message}");
+                }
                 return true;
             case "pomodoro-float":
                 ApplyFloat(message);

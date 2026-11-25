@@ -12,6 +12,16 @@ Get-Process Mam, MyPlanner.Api -ErrorAction SilentlyContinue |
     Where-Object { $_.Path -and $_.Path.StartsWith($install, [StringComparison]::OrdinalIgnoreCase) } |
     Stop-Process -Force
 
+# Start from an empty folder. Publishing over an old copy can skip regenerating Mam.deps.json,
+# and a stale deps file hides assemblies added later (System.Windows.Forms crashed the app this way).
+# User data lives in %LOCALAPPDATA%\Mam, not here, so nothing is lost.
+if (Test-Path $install) {
+    for ($try = 1; ; $try++) {
+        try { Remove-Item $install -Recurse -Force; break }
+        catch { if ($try -ge 5) { throw }; Start-Sleep -Milliseconds 500 }
+    }
+}
+
 Write-Host 'Publishing desktop app...'
 dotnet publish (Join-Path $root 'desktop\MyPlanner.Desktop') -c Release -r win-x64 --self-contained true -o $install --nologo -v q
 if ($LASTEXITCODE -ne 0) { throw 'Desktop publish failed' }
