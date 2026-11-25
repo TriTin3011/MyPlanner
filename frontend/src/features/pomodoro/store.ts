@@ -38,7 +38,7 @@ export const usePomodoro = create<PomodoroState>()(
       pause: () => set((s) => pauseTimer(s, Date.now())),
       reset: () => set((s) => resetTimer(s)),
       skip: () => set((s) => skipTimer(s)),
-      finish: () => set((s) => finishTimer(s, toLocalDateKey(new Date()))),
+      finish: () => set((s) => finishTimer(s, toLocalDateKey(new Date()), Date.now())),
       selectMode: (mode) => set((s) => switchMode(s, mode)),
       adjust: (mode, direction) => set((s) => changeMinutes(s, mode, direction)),
       toggleSound: () => set((s) => ({ sound: !s.sound })),
@@ -85,7 +85,8 @@ export function usePomodoroTicker() {
     if (endsAt === null) return
     const id = setInterval(() => {
       if (Date.now() < endsAt) return
-      // Lấy mode trước finish(), vì finish() chuyển sang chế độ kế tiếp.
+      // Lấy mode trước finish(), vì finish() chuyển sang chế độ kế tiếp (hết tập trung thì endsAt mới của quãng nghỉ
+      // làm effect chạy lại với interval mới).
       const { mode, sound, notify, finish } = usePomodoro.getState()
       finish()
       if (sound) playChime()

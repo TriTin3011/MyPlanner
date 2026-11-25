@@ -19,11 +19,13 @@ import { toLocalDateKey } from '../../lib/dates'
 import {
   durationMs,
   formatClock,
+  isStarted,
   MINUTE_LIMITS,
   minutesOf,
   type PomodoroMode,
   remainingMs,
   sessionsToday,
+  timerLabels,
 } from './pomodoro'
 import { noticePermission, requestNoticePermission } from './notify'
 import { usePomodoro, usePomodoroNow } from './store'
@@ -37,7 +39,7 @@ const ICON_BUTTON =
 export function PomodoroModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation()
   const [showInfo, setShowInfo] = useState(false)
-  const started = usePomodoro((s) => s.endsAt !== null || s.pausedMs !== null)
+  const started = usePomodoro(isStarted)
   return (
     <Modal
       open={open}
@@ -83,12 +85,8 @@ function PomodoroPanel() {
 
   const remaining = remainingMs(timer, now)
   const progress = remaining / durationMs(timer)
-  const started = running || timer.pausedMs !== null
-  const status = running
-    ? t(`pomodoro.running.${timer.mode}`)
-    : timer.pausedMs !== null
-      ? t('pomodoro.paused')
-      : t(`pomodoro.ready.${timer.mode}`)
+  const started = isStarted(timer)
+  const { status, toggle } = timerLabels(timer, t)
 
   return (
     <div className="flex flex-col gap-4">
@@ -154,7 +152,7 @@ function PomodoroPanel() {
           className="flex min-h-12 min-w-36 cursor-pointer items-center justify-center gap-2 sketch bg-primary px-5 font-bold text-white hover:opacity-90 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none"
         >
           {running ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
-          {running ? t('pomodoro.pause') : timer.pausedMs !== null ? t('pomodoro.resume') : t('pomodoro.start')}
+          {toggle}
         </button>
         <button
           type="button"

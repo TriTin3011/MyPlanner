@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSettings } from '../../store/settings'
 import { isDesktopApp } from './notify'
-import { remainingMs } from './pomodoro'
+import { remainingMs, timerLabels } from './pomodoro'
 import { usePomodoro } from './store'
 
 // Document Picture-in-Picture chưa có trong kiểu DOM của TypeScript và chỉ có trên Chrome/Edge máy tính.
@@ -80,18 +80,13 @@ export function usePomodoroFloat(onExpand: () => void) {
     if (!nativeOpen) return
     const send = () => {
       const timer = usePomodoro.getState()
-      const running = timer.endsAt !== null
-      const paused = timer.pausedMs !== null
+      const { status, toggle } = timerLabels(timer, t)
       window.chrome?.webview?.postMessage({
         type: 'pomodoro-float',
         endsAt: timer.endsAt,
         remainingMs: remainingMs(timer, Date.now()),
-        status: running
-          ? t(`pomodoro.running.${timer.mode}`)
-          : paused
-            ? t('pomodoro.paused')
-            : t(`pomodoro.ready.${timer.mode}`),
-        toggleLabel: running ? t('pomodoro.pause') : paused ? t('pomodoro.resume') : t('pomodoro.start'),
+        status,
+        toggleLabel: toggle,
         expandLabel: t('pomodoro.expand'),
         closeLabel: t('pomodoro.closeFloat'),
       })

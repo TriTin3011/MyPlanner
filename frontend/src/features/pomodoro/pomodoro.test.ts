@@ -4,11 +4,15 @@ import {
   finishTimer,
   formatClock,
   INITIAL_TIMER,
+  isStarted,
   pauseTimer,
   remainingMs,
+  resetTimer,
   sessionsToday,
   skipTimer,
   startTimer,
+  switchMode,
+  timerPhase,
 } from './pomodoro'
 
 describe('pomodoro', () => {
@@ -21,13 +25,39 @@ describe('pomodoro', () => {
   })
 
   it('counts only finished focus sessions and restarts the count on a new day', () => {
-    const afterFocus = finishTimer(startTimer(INITIAL_TIMER, 0), '2026-11-24')
-    expect(afterFocus.mode).toBe('break')
-    expect(afterFocus.endsAt).toBeNull()
+    const afterFocus = finishTimer(startTimer(INITIAL_TIMER, 0), '2026-11-24', 0)
     expect(sessionsToday(afterFocus, '2026-11-24')).toBe(1)
-    expect(sessionsToday(finishTimer(afterFocus, '2026-11-24'), '2026-11-24')).toBe(1)
+    expect(sessionsToday(finishTimer(afterFocus, '2026-11-24', 0), '2026-11-24')).toBe(1)
     expect(sessionsToday(afterFocus, '2026-11-25')).toBe(0)
     expect(sessionsToday(skipTimer(INITIAL_TIMER), '2026-11-24')).toBe(0)
+  })
+
+  it('starts the break by itself when focus ends', () => {
+    const focusEnd = 25 * 60_000
+    const onBreak = finishTimer(startTimer(INITIAL_TIMER, 0), '2026-11-24', focusEnd + 300)
+    expect(onBreak.mode).toBe('break')
+    expect(timerPhase(onBreak)).toBe('running')
+    // Tính từ lúc phát hiện hết giờ, nên quãng nghỉ vẫn đủ 5 phút.
+    expect(remainingMs(onBreak, focusEnd + 300)).toBe(5 * 60_000)
+  })
+
+  it('stops at the next focus session when the break ends and stays started until the user acts', () => {
+    const onBreak = finishTimer(startTimer(INITIAL_TIMER, 0), '2026-11-24', 0)
+    const waiting = finishTimer(onBreak, '2026-11-24', 5 * 60_000)
+    expect(waiting.mode).toBe('focus')
+    expect(waiting.endsAt).toBeNull()
+    expect(timerPhase(waiting)).toBe('awaiting')
+    expect(isStarted(waiting)).toBe(true)
+    expect(remainingMs(waiting, 0)).toBe(25 * 60_000)
+
+    expect(timerPhase(startTimer(waiting, 1000))).toBe('running')
+    expect(isStarted(resetTimer(waiting))).toBe(false)
+    expect(isStarted(switchMode(waiting, 'break'))).toBe(false)
+  })
+
+  it('treats a state saved before the awaiting flag existed as ready', () => {
+    const legacy = { ...INITIAL_TIMER, awaiting: undefined } as unknown as typeof INITIAL_TIMER
+    expect(timerPhase(legacy)).toBe('ready')
   })
 
   it('keeps minutes within limits and locks the running mode', () => {

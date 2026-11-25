@@ -1,3 +1,5 @@
+import type { TFunction } from 'i18next'
+
 // Logic Pomodoro dạng hàm thuần: nhận trạng thái và thời điểm, trả trạng thái mới, nên test được không cần đồng hồ thật.
 // Lưu mốc kết thúc (endsAt) thay vì đếm lùi từng giây, vì trình duyệt làm chậm setInterval khi tab chạy nền.
 
@@ -12,6 +14,8 @@ export interface PomodoroTimer {
   sessionsDate: string
   sessionsCount: number
   sound: boolean
+  // Hết giờ nghỉ: đồng hồ đứng ở phiên tập trung kế tiếp, nhưng các khung nhỏ vẫn hiện để người dùng bấm Bắt đầu.
+  awaiting: boolean
 }
 
 export const MINUTE_LIMITS: Record<PomodoroMode, { min: number; max: number; step: number }> = {
@@ -28,6 +32,7 @@ export const INITIAL_TIMER: PomodoroTimer = {
   sessionsDate: '',
   sessionsCount: 0,
   sound: true,
+  awaiting: false,
 }
 
 export function minutesOf(timer: PomodoroTimer, mode: PomodoroMode) {
@@ -44,7 +49,7 @@ export function remainingMs(timer: PomodoroTimer, now: number) {
 }
 
 export function startTimer(timer: PomodoroTimer, now: number): PomodoroTimer {
-  return { ...timer, endsAt: now + remainingMs(timer, now), pausedMs: null }
+  return { ...timer, endsAt: now + remainingMs(timer, now), pausedMs: null, awaiting: false }
 }
 
 export function pauseTimer(timer: PomodoroTimer, now: number): PomodoroTimer {
@@ -52,7 +57,7 @@ export function pauseTimer(timer: PomodoroTimer, now: number): PomodoroTimer {
 }
 
 export function resetTimer(timer: PomodoroTimer): PomodoroTimer {
-  return { ...timer, endsAt: null, pausedMs: null }
+  return { ...timer, endsAt: null, pausedMs: null, awaiting: false }
 }
 
 export function switchMode(timer: PomodoroTimer, mode: PomodoroMode): PomodoroTimer {
@@ -67,11 +72,40 @@ export function sessionsToday(timer: PomodoroTimer, today: string) {
   return timer.sessionsDate === today ? timer.sessionsCount : 0
 }
 
-// Hết giờ: chỉ phiên tập trung chạy trọn mới được tính, rồi chuyển sang chế độ kia và chờ người dùng bấm.
-export function finishTimer(timer: PomodoroTimer, today: string): PomodoroTimer {
-  const next = skipTimer(timer)
-  if (timer.mode !== 'focus') return next
-  return { ...next, sessionsDate: today, sessionsCount: sessionsToday(timer, today) + 1 }
+// Hết giờ. Tập trung xong: tính một phiên rồi tự chạy luôn quãng nghỉ.
+// Nghỉ xong: đứng ở phiên tập trung kế tiếp và chờ người dùng bấm, không tự chạy.
+// Quãng nghỉ tính từ `now` (lúc phát hiện hết giờ), không từ endsAt cũ: mở lại app sau lâu thì vẫn được nghỉ đủ.
+export function finishTimer(timer: PomodoroTimer, today: string, now: number): PomodoroTimer {
+  if (timer.mode === 'break') return { ...switchMode(timer, 'focus'), awaiting: true }
+  const counted = { ...timer, sessionsDate: today, sessionsCount: sessionsToday(timer, today) + 1 }
+  return startTimer(switchMode(counted, 'break'), now)
+}
+
+export type TimerPhase = 'running' | 'paused' | 'awaiting' | 'ready'
+
+export function timerPhase(timer: PomodoroTimer): TimerPhase {
+  if (timer.endsAt !== null) return 'running'
+  if (timer.pausedMs !== null) return 'paused'
+  return timer.awaiting ? 'awaiting' : 'ready'
+}
+
+// "Đã bắt đầu" quyết định thanh nhỏ, khung nổi và nút thu nhỏ có hiện hay không.
+export function isStarted(timer: PomodoroTimer) {
+  return timerPhase(timer) !== 'ready'
+}
+
+// Nhãn trạng thái và nút chính dùng chung cho modal, thanh nhỏ, PiP và cửa sổ nổi WPF, nên bốn nơi luôn nói cùng một câu.
+export function timerLabels(timer: PomodoroTimer, t: TFunction) {
+  switch (timerPhase(timer)) {
+    case 'running':
+      return { status: t(`pomodoro.running.${timer.mode}`), toggle: t('pomodoro.pause') }
+    case 'paused':
+      return { status: t('pomodoro.paused'), toggle: t('pomodoro.resume') }
+    case 'awaiting':
+      return { status: t('pomodoro.breakOver'), toggle: t('pomodoro.start') }
+    default:
+      return { status: t(`pomodoro.ready.${timer.mode}`), toggle: t('pomodoro.start') }
+  }
 }
 
 export function changeMinutes(timer: PomodoroTimer, mode: PomodoroMode, direction: -1 | 1): PomodoroTimer {

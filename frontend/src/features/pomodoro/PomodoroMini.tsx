@@ -11,7 +11,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { useSettings } from '../../store/settings'
 import { clampPosition, readViewport } from '../music/musicFrame'
-import { formatClock, remainingMs } from './pomodoro'
+import { formatClock, isStarted, remainingMs, timerLabels } from './pomodoro'
 import { usePomodoro, usePomodoroNow } from './store'
 import { TomatoIcon } from './TomatoIcon'
 
@@ -42,7 +42,7 @@ interface CompactProps {
 // Kéo được như hộp nhạc: đã kéo thì chuyển sang toạ độ left/top lưu trong settings, chưa kéo thì giữ vị trí CSS.
 export function PomodoroMini({ onExpand, onFloat }: Pick<CompactProps, 'onExpand' | 'onFloat'>) {
   const { t } = useTranslation()
-  const started = usePomodoro((s) => s.endsAt !== null || s.pausedMs !== null)
+  const started = usePomodoro(isStarted)
   const saved = useSettings((s) => s.pomodoroPosition)
   const save = useSettings((s) => s.setPomodoroPosition)
   const [position, setPosition] = useState<Point | null>(saved ?? null)
@@ -156,15 +156,8 @@ export function PomodoroCompact({ className, onExpand, onFloat, handle, sectionP
   const { t } = useTranslation()
   const timer = usePomodoro()
   const running = timer.endsAt !== null
-  const paused = timer.pausedMs !== null
   const [now, setNow] = usePomodoroNow(running)
-
-  const status = running
-    ? t(`pomodoro.running.${timer.mode}`)
-    : paused
-      ? t('pomodoro.paused')
-      : t(`pomodoro.ready.${timer.mode}`)
-  const toggleLabel = running ? t('pomodoro.pause') : paused ? t('pomodoro.resume') : t('pomodoro.start')
+  const { status, toggle: toggleLabel } = timerLabels(timer, t)
 
   return (
     <section {...sectionProps} aria-label={t('pomodoro.title')} className={className}>

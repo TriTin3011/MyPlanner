@@ -125,6 +125,7 @@ export const en: Messages<typeof vi> = {
     ready: { focus: 'Ready to focus', break: 'Ready for a break' },
     running: { focus: 'Focusing', break: 'On a break' },
     paused: 'Paused',
+    breakOver: 'Break is over',
     start: 'Start',
     pause: 'Pause',
     resume: 'Resume',
@@ -142,7 +143,7 @@ export const en: Messages<typeof vi> = {
     notifyOff: 'Notifications: off',
     notifyBlocked: 'Your browser is blocking notifications. Allow them in the site settings, then try again.',
     finished: {
-      focus: { title: 'Focus time is up', body: 'Nice work. Take a short break.' },
+      focus: { title: 'Focus time is up', body: 'Nice work. Your break has started.' },
       break: { title: 'Break is over', body: 'Ready for the next focus session?' },
     },
     float: 'Open floating timer',

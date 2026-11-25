@@ -122,6 +122,7 @@ export const vi = {
     ready: { focus: 'Sẵn sàng tập trung', break: 'Sẵn sàng nghỉ' },
     running: { focus: 'Đang tập trung', break: 'Đang nghỉ' },
     paused: 'Đang tạm dừng',
+    breakOver: 'Hết giờ nghỉ',
     start: 'Bắt đầu',
     pause: 'Tạm dừng',
     resume: 'Tiếp tục',
@@ -139,7 +140,7 @@ export const vi = {
     notifyOff: 'Thông báo: tắt',
     notifyBlocked: 'Trình duyệt đang chặn thông báo. Hãy cho phép trong cài đặt của trang rồi bấm lại.',
     finished: {
-      focus: { title: 'Hết giờ tập trung', body: 'Làm tốt lắm. Nghỉ một chút rồi quay lại nhé.' },
+      focus: { title: 'Hết giờ tập trung', body: 'Làm tốt lắm. Quãng nghỉ đã tự bắt đầu.' },
       break: { title: 'Hết giờ nghỉ', body: 'Sẵn sàng cho phiên tập trung tiếp theo chưa?' },
     },
     float: 'Mở khung nổi',
