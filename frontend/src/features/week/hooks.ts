@@ -3,14 +3,13 @@ import { api } from '../../api/client'
 import { keys } from '../../api/keys'
 import type {
   CountDto,
-  DayNoteDto,
   DeadlineDto,
   MaterializeRequest,
   TaskDto,
   WeekDashboardDto,
   WeekProgressDto,
 } from '../../api/types'
-import { getTasksRange, reorderTasks } from '../today/hooks'
+import { getDayNote, getTasksRange, reorderTasks } from '../today/hooks'
 
 // Số liệu đầu trang Kế hoạch tuần (SPEC §9.1): StatStrip, câu nhận xét, insights. BE tính hết, FE chỉ hiện.
 // `today` gửi kèm vì THÓI QUEN chỉ tính tới hôm nay và HÔM NAY chỉ khác 0 khi tuần chứa hôm nay.
@@ -56,11 +55,6 @@ export function useDeadlines(from: string, to: string, today: string) {
     queryFn: () => getDeadlines(from, to, today),
     placeholderData: keepPreviousData,
   })
-}
-
-export async function getDayNote(date: string) {
-  const response = await api.get<DayNoteDto>(`/notes/day/${date}`)
-  return response.data
 }
 
 // Ghi chú của 7 ngày: mỗi ngày một query riêng, dùng đúng key keys.notes.day(date) mà màn Hôm nay đang dùng.

@@ -121,15 +121,6 @@ export function AreaRadar({ areas }: AreaRadarProps) {
               />
             )}
 
-            {/* Nhãn mốc 100% nhỏ gần đỉnh trên */}
-            <text
-              x={CX + 4}
-              y={CY - R + 11}
-              className="fill-ink-muted text-[9px] font-medium"
-            >
-              100%
-            </text>
-
             {/* Đa giác tiến độ thực tế của các lĩnh vực */}
             {dataVertices.length > 0 && (
               <polygon

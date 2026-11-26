@@ -32,6 +32,7 @@ export type ReorderTasksRequest = S['ReorderTasksRequest']
 
 export type RecurringTaskDto = S['RecurringTaskDto']
 export type SaveRecurringRequest = S['SaveRecurringRequest']
+export type RecurrenceKind = S['RecurrenceKind']
 export type MaterializeRequest = S['MaterializeRequest']
 
 export type HabitDto = S['HabitDto']

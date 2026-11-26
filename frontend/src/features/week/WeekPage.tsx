@@ -1,10 +1,11 @@
-import { AlertCircle, Info, LoaderCircle, Repeat2, RotateCcw } from 'lucide-react'
+import { AlertCircle, Info, LoaderCircle, RotateCcw } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DeadlineDto, TaskDto } from '../../api/types'
 import { TaskItem, type TaskItemMenuActions } from '../../components/TaskItem'
 import { addDays, isoWeekKey, startOfWeek, toLocalDateKey } from '../../lib/dates'
 import { useRecurring } from '../recurring/hooks'
+import { RecurringButton } from '../recurring/RecurringButton'
 import { RecurringModal } from '../recurring/RecurringModal'
 import {
   useCreateTask,
@@ -185,20 +186,11 @@ function WeekTasksSection({ monday, today }: { monday: string; today: string }) 
             </span>
           </span>
         </h2>
-        <button
-          type="button"
+        <RecurringButton
+          label={t('week.tasksSection.recurringButton')}
+          count={recurring.data?.filter((r) => r.active).length}
           onClick={() => setRecurringOpen(true)}
-          aria-haspopup="dialog"
-          className="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl px-3 text-sm font-bold text-primary-ink hover:bg-accent-tint focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none"
-        >
-          <Repeat2 size={16} aria-hidden="true" />
-          {t('week.tasksSection.recurringButton')}
-          {recurring.data && (
-            <span className="rounded-full bg-accent-tint px-2 py-0.5 text-xs">
-              {recurring.data.filter((r) => r.active).length}
-            </span>
-          )}
-        </button>
+        />
       </div>
 
       {error && (

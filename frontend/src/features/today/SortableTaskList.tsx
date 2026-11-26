@@ -17,20 +17,25 @@ import { CSS } from '@dnd-kit/utilities'
 import { GripVertical } from 'lucide-react'
 import { type KeyboardEvent, type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { TaskDto } from '../../api/types'
 
-interface SortableTaskListProps {
-  tasks: TaskDto[]
+// Generic: chỉ cần id và title (dùng cho Việc hôm nay và danh sách Việc lặp lại).
+export interface SortableItem {
+  id: string
+  title: string
+}
+
+interface SortableTaskListProps<T extends SortableItem> {
+  tasks: T[]
   // Gọi với danh sách id theo thứ tự mới; trang lo optimistic update + PUT /tasks/reorder.
   onReorder: (ids: string[]) => void
   disabled?: boolean
   // Render một dòng; nhận tay nắm kéo đã gắn listener để đặt vào TaskItem.
-  renderItem: (task: TaskDto, dragHandle: ReactNode) => ReactNode
+  renderItem: (task: T, dragHandle: ReactNode) => ReactNode
 }
 
 // Danh sách kéo thả để sắp xếp Việc hôm nay (SPEC §6.3). dnd-kit tách "cảm biến" (sensor: chuột, chạm,
 // bàn phím) khỏi logic sắp xếp, nên cùng một danh sách dùng được trên desktop, điện thoại và bằng phím.
-export function SortableTaskList({ tasks, onReorder, disabled, renderItem }: SortableTaskListProps) {
+export function SortableTaskList<T extends SortableItem>({ tasks, onReorder, disabled, renderItem }: SortableTaskListProps<T>) {
   const { t } = useTranslation()
   const sensors = useSensors(
     // Chuột: phải kéo quá 5px mới tính là kéo, để click thường vẫn là click.
@@ -114,19 +119,19 @@ export function SortableTaskList({ tasks, onReorder, disabled, renderItem }: Sor
   )
 }
 
-function titleOf(tasks: TaskDto[], id: string | number) {
+function titleOf(tasks: SortableItem[], id: string | number) {
   return tasks.find((item) => item.id === id)?.title ?? ''
 }
 
-function SortableRow({
+function SortableRow<T extends SortableItem>({
   task,
   disabled,
   renderItem,
   onMove,
 }: {
-  task: TaskDto
+  task: T
   disabled?: boolean
-  renderItem: SortableTaskListProps['renderItem']
+  renderItem: SortableTaskListProps<T>['renderItem']
   onMove: (delta: -1 | 1) => void
 }) {
   const { t } = useTranslation()

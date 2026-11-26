@@ -10,11 +10,13 @@ export interface GoalCardGridProps {
   emptyText: string
   // Lĩnh vực của tài khoản (board.areas) để thẻ hiện tên lĩnh vực theo areaId.
   areas?: AreaRef[]
+  // Id thẻ đang sáng viền (mở từ dòng hạn ở Lịch/Tuần/Năm qua ?goal=<id>).
+  highlightedId?: string | null
 }
 
 // Lưới hiển thị các thẻ mục tiêu: 1 cột trên mobile, 2 cột trên md, 3 cột trên xl (SPEC §7.4).
 // Thứ tự do backend sắp sẵn (chưa xong theo hạn gần nhất trước, đã xong ở cuối).
-export function GoalCardGrid({ goals, onOpen, onToggleDone, emptyText, areas = [] }: GoalCardGridProps) {
+export function GoalCardGrid({ goals, onOpen, onToggleDone, emptyText, areas = [], highlightedId = null }: GoalCardGridProps) {
   const byId = new Map(areas.map((a) => [a.id, a]))
   if (goals.length === 0) {
     return (
@@ -33,6 +35,7 @@ export function GoalCardGrid({ goals, onOpen, onToggleDone, emptyText, areas = [
           area={byId.get(goal.areaId)}
           onOpen={onOpen}
           onToggleDone={onToggleDone}
+          highlighted={goal.id === highlightedId}
         />
       ))}
     </div>

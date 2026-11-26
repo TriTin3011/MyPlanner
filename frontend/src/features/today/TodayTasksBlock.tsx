@@ -1,5 +1,5 @@
-import { Repeat2 } from 'lucide-react'
 import { type ReactNode, useRef } from 'react'
+import { RecurringButton } from '../recurring/RecurringButton'
 import { useTranslation } from 'react-i18next'
 import type { TaskDto } from '../../api/types'
 import { useHotkey } from '../../lib/useHotkey'
@@ -82,18 +82,11 @@ export function TodayTasksBlock({
           <span className="text-sm font-bold text-ink-muted">{t('today.tasks.countSuffix', { count: tasks.length })}</span>
         </h2>
         {onOpenRecurring && (
-          <button
-            type="button"
+          <RecurringButton
+            label={t('today.tasks.recurringButton')}
+            count={recurringCount}
             onClick={onOpenRecurring}
-            aria-haspopup="dialog"
-            className="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl px-3 text-sm font-bold text-primary-ink hover:bg-accent-tint focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none"
-          >
-            <Repeat2 size={16} aria-hidden="true" />
-            {t('today.tasks.recurringButton')}
-            {recurringCount !== undefined && (
-              <span className="rounded-full bg-accent-tint px-2 py-0.5 text-xs">{recurringCount}</span>
-            )}
-          </button>
+          />
         )}
       </div>
 

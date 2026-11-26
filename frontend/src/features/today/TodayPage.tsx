@@ -192,6 +192,7 @@ export function TodayPage() {
           await createTask.mutateAsync({ title, date })
         }}
         addPending={createTask.isPending}
+        menuFor={todayTaskMenu}
       />
     ),
   }

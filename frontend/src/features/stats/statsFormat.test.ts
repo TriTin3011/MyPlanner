@@ -48,6 +48,21 @@ describe('statsFormat', () => {
   })
 
   it('trả lưới rỗng khi không có ngày', () => {
-    expect(buildHeatmapGrid([])).toEqual({ cells: [], columns: 0, monthLabels: [] })
+    expect(buildHeatmapGrid([])).toEqual({ cells: [], blanks: [], columns: 0, monthLabels: [] })
+  })
+
+  it('thêm ô trống cho đủ tuần ở cột đầu và cột cuối', () => {
+    // 04/11 là Thứ 4 → T2, T3 cột 0 trống; 10/11 là Thứ 3 → T4…CN cột 1 trống.
+    const grid = buildHeatmapGrid(days('2026-11-04', 7))
+    expect(grid.blanks).toEqual([
+      { row: 0, col: 0 },
+      { row: 1, col: 0 },
+      { row: 2, col: 1 },
+      { row: 3, col: 1 },
+      { row: 4, col: 1 },
+      { row: 5, col: 1 },
+      { row: 6, col: 1 },
+    ])
+    expect(grid.cells.length + grid.blanks.length).toBe(grid.columns * 7)
   })
 })

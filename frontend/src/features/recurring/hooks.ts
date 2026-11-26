@@ -60,3 +60,33 @@ export function useUpdateRecurring(today: string) {
 export function useDeleteRecurring(today: string) {
   return useRecurringMutation(deleteRecurring, today)
 }
+
+export async function reorderRecurring(ids: string[]) {
+  await api.put('/recurring/reorder', { ids })
+}
+
+// Kéo thả trong modal: xếp lại ngay trong cache (optimistic), lỗi thì trả bản cũ, xong thì làm mới từ BE.
+// Thứ tự chỉ ảnh hưởng danh sách quy tắc, không đổi Task đã sinh, nên không cần materialize.
+export function useReorderRecurring() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: reorderRecurring,
+    onMutate: async (ids: string[]) => {
+      await queryClient.cancelQueries({ queryKey: keys.recurring })
+      const previous = queryClient.getQueryData<RecurringTaskDto[]>(keys.recurring)
+      if (previous) {
+        const byId = new Map(previous.map((r) => [r.id, r]))
+        const next = ids.flatMap((id, order) => {
+          const rule = byId.get(id)
+          return rule ? [{ ...rule, order }] : []
+        })
+        queryClient.setQueryData<RecurringTaskDto[]>(keys.recurring, next)
+      }
+      return { previous }
+    },
+    onError: (_error, _ids, context) => {
+      if (context?.previous) queryClient.setQueryData(keys.recurring, context.previous)
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: keys.recurring }),
+  })
+}

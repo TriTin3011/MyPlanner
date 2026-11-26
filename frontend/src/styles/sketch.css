@@ -110,6 +110,49 @@
     }
   }
 
+  /*
+    Ô tick theo nét mực của hệ thống thay cho checkbox gốc của trình duyệt (mỗi trình duyệt vẽ một kiểu).
+    appearance: none bỏ hình gốc nhưng vẫn giữ <input> thật: bàn phím, label, trình đọc màn hình không đổi.
+    Kích thước vẫn do class size-4/size-5 ở từng chỗ quyết định (utilities thắng layer components).
+    Công tắc role="switch" có giao diện riêng nên không áp.
+  */
+  input[type='checkbox']:not([role='switch']) {
+    appearance: none;
+    flex-shrink: 0;
+    display: inline-grid;
+    place-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    background-color: var(--surface);
+    border: 2px solid var(--sketch-ink);
+    /* Bo góc lệch nhẹ như nét bút, giống .sketch nhưng nhỏ hơn. */
+    border-radius: 5px 6px 4px 6px;
+    box-shadow: 1px 1.5px 0 0 var(--sketch-ink);
+    transition:
+      background-color 120ms ease-out,
+      transform 120ms ease-out;
+  }
+
+  input[type='checkbox']:not([role='switch']):checked {
+    background-color: var(--primary);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.2 8.6 6.4 11.6 12.8 4.6'/%3E%3C/svg%3E");
+    background-size: 80%;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  input[type='checkbox']:not([role='switch']):active:not(:disabled) {
+    transform: translate(1px, 1px);
+    box-shadow: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    input[type='checkbox']:not([role='switch']) {
+      transition: none;
+    }
+  }
+
   /* Nền giấy kẻ ô vuông 18px */
   .paper {
     background-color: var(--bg-paper);
@@ -147,6 +190,32 @@
   @media (max-width: 767px) {
     main.sketch[data-sketched] {
       border-image: none;
+    }
+  }
+}
+
+/*
+  Thẻ mục tiêu được mở từ dòng hạn (Lịch, Tuần, Năm → /goals?goal=<id>): viền sáng nhấp nháy
+  khoảng 2,6 giây rồi tắt. Dùng outline vì .sketch đã dùng border-image và box-shadow cho nét vẽ tay;
+  outline không đổi kích thước thẻ nên lưới không xô lệch. Độ dài khớp HIGHLIGHT_MS ở GoalsPage.
+*/
+@layer components {
+  .goal-card[data-highlighted] {
+    outline: 3px solid var(--primary);
+    outline-offset: 4px;
+    border-radius: 14px;
+    animation: goal-flash 2.6s ease-out forwards;
+  }
+
+  @keyframes goal-flash {
+    0%, 30%, 60% { outline-color: var(--primary); }
+    15%, 45% { outline-color: color-mix(in srgb, var(--primary) 25%, transparent); }
+    100% { outline-color: transparent; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .goal-card[data-highlighted] {
+      animation: none;
     }
   }
 }

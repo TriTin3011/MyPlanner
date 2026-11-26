@@ -11,6 +11,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TaskDto } from '../api/types'
+import { playCompleteSound } from '../lib/sounds'
 import { TaskMenu, type TaskMenuProps } from './TaskMenu'
 import { getTaskTags } from './taskTags'
 
@@ -28,6 +29,8 @@ interface TaskItemProps {
   menu?: TaskItemMenuActions
   // Tay nắm kéo thả do danh sách cha cung cấp (dnd-kit), TaskItem chỉ đặt vào đúng chỗ.
   dragHandle?: ReactNode
+  // Ngày đã qua (lịch Lên kế hoạch): chỉ được tick xong/chưa xong, không sửa tên, không menu.
+  readOnly?: boolean
 }
 
 export function TaskItem({
@@ -40,6 +43,7 @@ export function TaskItem({
   onToggleSubtask,
   menu,
   dragHandle,
+  readOnly = false,
 }: TaskItemProps) {
   const { t } = useTranslation()
   const tags = getTaskTags(t)
@@ -109,7 +113,7 @@ export function TaskItem({
 
   // Chuột phải trên desktop mở cùng menu ⋯ (SPEC §6.4). Trên điện thoại dùng nút ⋯ vì không có chuột phải.
   function handleContextMenu(event: MouseEvent<HTMLElement>) {
-    if (!menu || editing) return
+    if (!menu || editing || readOnly) return
     event.preventDefault()
     setMenuOpen(true)
   }
@@ -128,7 +132,10 @@ export function TaskItem({
           type="checkbox"
           checked={task.done}
           disabled={pending || renamePending}
-          onChange={(event) => onToggle(task.id, event.target.checked)}
+          onChange={(event) => {
+            if (event.target.checked) playCompleteSound()
+            onToggle(task.id, event.target.checked)
+          }}
           className="size-5 cursor-pointer accent-primary disabled:cursor-wait disabled:opacity-50"
         />
       </label>
@@ -179,6 +186,14 @@ export function TaskItem({
               </p>
             )}
           </form>
+        ) : readOnly ? (
+          <span
+            className={`block min-h-6 [overflow-wrap:anywhere] font-semibold text-ink ${
+              task.done ? 'text-ink-muted line-through' : ''
+            }`}
+          >
+            {task.title}
+          </span>
         ) : (
           <button
             ref={titleButtonRef}
@@ -311,7 +326,7 @@ export function TaskItem({
         </span>
       )}
 
-      {menu && !editing && (
+      {menu && !editing && !readOnly && (
         <TaskMenu
           {...menu}
           task={task}

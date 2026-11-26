@@ -109,4 +109,24 @@ describe('GoalCard', () => {
 
     expect(screen.getByText('Chưa có mục tiêu nào trong lĩnh vực này.')).not.toBeNull()
   })
+
+  it('marks only the card matching highlightedId and scrolls it into view', () => {
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    const other: GoalCardDto = { ...sampleGoal, id: 'goal-2', title: 'Chạy 10 km' }
+    const { container } = render(
+      <GoalCardGrid
+        goals={[sampleGoal, other]}
+        onOpen={vi.fn()}
+        onToggleDone={vi.fn()}
+        emptyText=""
+        highlightedId="goal-2"
+      />,
+    )
+
+    const highlighted = container.querySelectorAll('[data-highlighted]')
+    expect(highlighted).toHaveLength(1)
+    expect(highlighted[0].textContent).toContain('Chạy 10 km')
+    expect(scrollIntoView).toHaveBeenCalledTimes(1)
+  })
 })

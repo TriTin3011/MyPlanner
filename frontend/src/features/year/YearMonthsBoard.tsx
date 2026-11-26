@@ -19,7 +19,7 @@ import { type KeyboardEvent, type ReactNode, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { YearMonthDto, YearPlanItemDto } from '../../api/types'
 import { AddTaskInput } from '../../components/AddTaskInput'
-import { DeadlineRow } from '../week/DayColumn'
+import { DeadlineRow } from '../../components/DeadlineRow'
 
 type Columns = Record<number, string[]>
 
@@ -310,7 +310,7 @@ function MonthCard({ month, isCurrent, isOpen, onToggleOpen, itemCount, addPendi
       <div id={bodyId} hidden={!isOpen} className="mt-3">
         {isOpen && (
           <>
-            {deadlineCount > 0 && <ul className="mb-2 space-y-1.5">{month.deadlines.map((d) => <DeadlineRow key={`${d.kind}-${d.goalId}-${d.title}-${d.date}`} deadline={d} />)}</ul>}
+            {deadlineCount > 0 && <ul className="mb-2 space-y-1.5">{month.deadlines.map((d) => <DeadlineRow key={`${d.kind}-${d.goalId}-${d.title}-${d.date}`} deadline={d} showDate />)}</ul>}
             {children}
             {itemCount === 0 && deadlineCount === 0 && (
               <p className="py-2 text-sm text-ink-muted">{t('year.months.emptyMonth')}</p>

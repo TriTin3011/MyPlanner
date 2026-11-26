@@ -266,6 +266,46 @@ export function useReorderTodayTasks(today: string) {
   })
 }
 
+// Đổi thứ tự việc của một ngày bất kỳ trên lịch Lên kế hoạch. Cùng ý tưởng optimistic như trên nhưng sửa
+// cache danh sách GET /tasks?from=date&to=date (useTasksRange) thay vì dashboard hôm nay.
+export function useReorderDayTasks(date: string) {
+  const queryClient = useQueryClient()
+  const queryKey = keys.tasks.range(date, date)
+
+  return useMutation({
+    mutationFn: (ids: string[]) => reorderTasks({ date, ids }),
+    onMutate: async (ids) => {
+      await queryClient.cancelQueries({ queryKey })
+      const previous = queryClient.getQueryData<TaskDto[]>(queryKey)
+      if (previous) {
+        const byId = new Map(previous.map((t) => [t.id, t]))
+        const tasks = ids
+          .map((id, order) => {
+            const task = byId.get(id)
+            return task ? { ...task, order } : undefined
+          })
+          .filter((t): t is TaskDto => t !== undefined)
+        queryClient.setQueryData<TaskDto[]>(queryKey, tasks)
+      }
+      return { previous }
+    },
+    onError: (_error, _ids, context) => {
+      if (context?.previous) queryClient.setQueryData(queryKey, context.previous)
+    },
+    onSettled: () => invalidateTaskViews(queryClient),
+  })
+}
+
+export async function getDayNote(date: string) {
+  const response = await api.get<DayNoteDto>(`/notes/day/${date}`)
+  return response.data
+}
+
+// Ghi chú của ngày đang chọn trên lịch; chung key với màn Tuần nên sửa ở đâu cũng invalidate cùng chỗ.
+export function useDayNote(date: string, enabled = true) {
+  return useQuery({ queryKey: keys.notes.day(date), queryFn: () => getDayNote(date), enabled })
+}
+
 // Sinh Task từ các việc lặp lại cho hôm nay..+7 ngày (BE bỏ qua ngày đã có hoặc đã xoá).
 export async function materializeRecurring(today: string) {
   const to = addDays(today, 7)

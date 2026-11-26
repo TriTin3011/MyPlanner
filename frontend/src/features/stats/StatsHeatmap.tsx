@@ -15,54 +15,73 @@ const LEVEL_BG = [
   'var(--primary)',
 ]
 
-const CELL = 34
-const GAP = 3
-const LEFT = 26
-const TOP = 20
-// Chỉ ghi nhãn T2, T4, T6, CN để đỡ rối (SPEC §11).
-const ROW_INDICES = [0, 2, 4, 6] as const
+// Chỉ ghi nhãn T2, T4, T6, CN để đỡ rối (SPEC §11.4).
+const LABELED_ROWS = new Set([0, 2, 4, 6])
+// Ô to nhất (px) trên màn rộng; lưới không giãn quá cỡ này để ô không thành khối lớn khi khoảng ngắn.
+const MAX_CELL = 40
+const MIN_CELL = 14
+const GAP = 4
 
 export function StatsHeatmap({ days, today }: { days: StatsHeatmapDayDto[]; today: string }) {
   const { t } = useTranslation()
   const language = useSettings((s) => s.language)
   const locale = INTL_LOCALE[language]
   const grid = useMemo(() => buildHeatmapGrid(days, locale), [days, locale])
-  const width = LEFT + grid.columns * (CELL + GAP)
-  const height = TOP + 7 * (CELL + GAP)
+
+  // Lưới CSS: cột 1 là nhãn thứ, các cột sau mỗi cột một tuần. Ô dùng aspect-square nên chiều cao
+  // luôn bằng chiều rộng cột, ô vuông ở mọi bề rộng màn hình (SVG cố định cỡ không làm được điều này).
+  const gridStyle = {
+    gridTemplateColumns: `auto repeat(${grid.columns}, minmax(${MIN_CELL}px, 1fr))`,
+    gap: GAP,
+    maxWidth: `calc(2rem + ${grid.columns} * ${MAX_CELL + GAP}px)`,
+  }
 
   return (
     <StatsCard
       id="stats-heatmap"
       title={t('stats.heatmap.title')}
       chart={
-        <div className="overflow-x-auto">
-          <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} role="img" aria-label={t('stats.heatmap.svgAria')} className="max-w-none">
+        <div className="overflow-x-auto pb-1">
+          <div role="img" aria-label={t('stats.heatmap.svgAria')} className="grid" style={gridStyle}>
             {grid.monthLabels.map((m) => (
-              <text key={`${m.col}-${m.label}`} x={LEFT + m.col * (CELL + GAP)} y={12} className="fill-ink-muted text-[11px]">
+              <span
+                key={`${m.col}-${m.label}`}
+                className="text-[11px] whitespace-nowrap text-ink-muted"
+                style={{ gridColumn: m.col + 2, gridRow: 1 }}
+              >
                 {m.label}
-              </text>
+              </span>
             ))}
-            {ROW_INDICES.map((row) => (
-              <text key={row} x={0} y={TOP + row * (CELL + GAP) + CELL / 2 + 4} className="fill-ink-muted text-[11px]">
-                {weekdayLabel(row + 1, true, locale)}
-              </text>
+            {Array.from({ length: 7 }, (_, row) => (
+              <span
+                key={row}
+                className="flex items-center pr-1 text-[11px] text-ink-muted"
+                style={{ gridColumn: 1, gridRow: row + 2 }}
+              >
+                {LABELED_ROWS.has(row) ? weekdayLabel(row + 1, true, locale) : ''}
+              </span>
+            ))}
+            {grid.blanks.map((b) => (
+              <span
+                key={`blank-${b.row}-${b.col}`}
+                className="aspect-square rounded-md border border-[var(--line)] bg-surface"
+                style={{ gridColumn: b.col + 2, gridRow: b.row + 2 }}
+              />
             ))}
             {grid.cells.map((c) => (
-              <rect
+              <span
                 key={c.date}
-                x={LEFT + c.col * (CELL + GAP)}
-                y={TOP + c.row * (CELL + GAP)}
-                width={CELL}
-                height={CELL}
-                rx={5}
-                fill={LEVEL_BG[Math.max(0, Math.min(4, c.level))]}
-                stroke={c.date === today ? 'var(--ink)' : 'none'}
-                strokeWidth={c.date === today ? 2 : 0}
-              >
-                <title>{t('stats.heatmap.cellTitle', { date: formatDm(c.date), count: c.done })}</title>
-              </rect>
+                title={t('stats.heatmap.cellTitle', { date: formatDm(c.date), count: c.done })}
+                className="aspect-square rounded-md"
+                style={{
+                  gridColumn: c.col + 2,
+                  gridRow: c.row + 2,
+                  background: LEVEL_BG[Math.max(0, Math.min(4, c.level))],
+                  boxShadow: c.date === today ? 'inset 0 0 0 2px var(--ink)' : undefined,
+                }}
+              />
             ))}
-          </svg>
+          </div>
           <div className="mt-3 flex items-center justify-end gap-1 text-xs text-ink-muted" aria-hidden="true">
             {t('stats.heatmap.less')}
             {LEVEL_BG.map((bg) => (

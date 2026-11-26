@@ -93,7 +93,7 @@ export function StatsPage() {
     >
       {header}
       <div className="space-y-4">
-        <StatsHero data={data} />
+        <StatsHero data={data} rangeLabel={STATS_RANGES.find((r) => r.value === range)?.label ?? ''} />
 
         <ChartCard
           title={t('stats.trend.title')}

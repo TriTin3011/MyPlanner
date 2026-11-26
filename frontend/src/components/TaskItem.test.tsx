@@ -164,6 +164,28 @@ describe('TaskItem', () => {
     )
   })
 
+  it('read-only mode still toggles but hides rename and menu', () => {
+    const onToggle = vi.fn()
+    render(
+      <TaskItem
+        task={task}
+        readOnly
+        pending={false}
+        renamePending={false}
+        pendingSubtaskId={undefined}
+        onToggle={onToggle}
+        onRename={vi.fn()}
+        onToggleSubtask={vi.fn()}
+        menu={{ onToggleTag: vi.fn(), onAddSubtask: vi.fn(), onChangeDate: vi.fn(), onDelete: vi.fn() }}
+      />,
+    )
+
+    expect(screen.queryByRole('button', { name: 'Sửa tiêu đề “Hoàn thành bài tập React”' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Thao tác/ })).toBeNull()
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Đánh dấu “Hoàn thành bài tập React” là hoàn thành' }))
+    expect(onToggle).toHaveBeenCalledWith(task.id, true)
+  })
+
   it('keeps subtasks expanded and announces a toggle error', async () => {
     const onToggleSubtask = vi.fn().mockRejectedValue(new Error('Không cập nhật được bước con'))
     render(

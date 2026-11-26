@@ -2038,6 +2038,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/recurring/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReorderRequest"];
+                    "text/json": components["schemas"]["ReorderRequest"];
+                    "application/*+json": components["schemas"]["ReorderRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/recurring/{id}": {
         parameters: {
             query?: never;
@@ -3116,6 +3155,11 @@ export interface components {
             detail?: null | string;
             instance?: null | string;
         };
+        /**
+         * @default weekly
+         * @enum {unknown}
+         */
+        RecurrenceKind: "weekly" | "monthDay" | "monthWeekday";
         RecurringTaskDto: {
             /** Format: uuid */
             id: string;
@@ -3128,6 +3172,18 @@ export interface components {
             skippedDates: string[];
             /** Format: date-time */
             createdAt: string;
+            kind?: components["schemas"]["RecurrenceKind"];
+            /** Format: int32 */
+            monthDay?: null | number;
+            /** Format: int32 */
+            monthWeek?: null | number;
+            /** Format: date */
+            endDate?: null | string;
+            /**
+             * Format: int32
+             * @default 0
+             */
+            order: number;
         };
         RefreshRequest: {
             refreshToken: string;
@@ -3184,6 +3240,13 @@ export interface components {
             active: boolean;
             /** Format: date */
             startDate: string;
+            kind?: components["schemas"]["RecurrenceKind"];
+            /** Format: int32 */
+            monthDay?: null | number;
+            /** Format: int32 */
+            monthWeek?: null | number;
+            /** Format: date */
+            endDate?: null | string;
         };
         SaveTaskRequest: {
             title: string;

@@ -73,6 +73,9 @@ export interface HeatmapCell extends StatsHeatmapDayDto {
 
 export interface HeatmapGrid {
   cells: HeatmapCell[]
+  // Ô nằm ngoài khoảng dữ liệu (trước ngày đầu ở cột đầu, sau ngày cuối ở cột cuối), vẽ thành ô trắng
+  // để mọi cột đủ 7 ô và lưới luôn là hình chữ nhật.
+  blanks: { row: number; col: number }[]
   columns: number
   monthLabels: { col: number; label: string }[]
 }
@@ -80,7 +83,7 @@ export interface HeatmapGrid {
 // Xếp các ngày (liên tiếp, tăng dần) vào lưới cột = tuần (bắt đầu Thứ 2), hàng = thứ.
 // Nhãn tháng đặt ở cột chứa ngày mùng 1 của tháng (và cột đầu tiên).
 export function buildHeatmapGrid(days: StatsHeatmapDayDto[], locale?: string): HeatmapGrid {
-  if (days.length === 0) return { cells: [], columns: 0, monthLabels: [] }
+  if (days.length === 0) return { cells: [], blanks: [], columns: 0, monthLabels: [] }
   const loc = activeLocale(locale)
   const isVi = loc.toLowerCase().startsWith('vi')
   const first = parse(days[0].date)
@@ -105,6 +108,10 @@ export function buildHeatmapGrid(days: StatsHeatmapDayDto[], locale?: string): H
       else monthLabels.push({ col, label })
     }
   }
-  const columns = cells[cells.length - 1].col + 1
-  return { cells, columns, monthLabels }
+  const last = cells[cells.length - 1]
+  const columns = last.col + 1
+  const blanks: { row: number; col: number }[] = []
+  for (let row = 0; row < firstRow; row++) blanks.push({ row, col: 0 })
+  for (let row = last.row + 1; row < 7; row++) blanks.push({ row, col: last.col })
+  return { cells, blanks, columns, monthLabels }
 }

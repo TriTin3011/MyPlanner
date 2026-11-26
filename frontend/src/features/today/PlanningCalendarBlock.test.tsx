@@ -72,8 +72,52 @@ describe('PlanningCalendarBlock', () => {
     const tomorrowBtn = screen.getByRole('button', { name: /Lên kế hoạch ngày mai/i })
     fireEvent.click(tomorrowBtn)
 
-    expect(screen.getByText(/Ngày 23\/11/i)).not.toBeNull()
+    // Tiêu đề có tên thứ như bản tham chiếu: "Thứ Hai · 23/11 (0/0)"
+    expect(screen.getByRole('heading', { level: 3, name: /Thứ Hai · 23\/11/i })).not.toBeNull()
     expect(screen.getByPlaceholderText('Thêm việc cho ngày 23/11…')).not.toBeNull()
+  })
+
+  it('past day only allows ticking: no add input, no menu, hint shown', async () => {
+    const pastTask = {
+      id: 't1',
+      title: 'Việc hôm qua',
+      date: '2026-11-21',
+      originalDate: null,
+      done: false,
+      doneAt: null,
+      tags: [],
+      subtasks: [],
+      recurringId: null,
+      order: 0,
+      createdAt: '2026-11-20T08:00:00Z',
+      updatedAt: '2026-11-20T08:00:00Z',
+    }
+    get.mockImplementation((url: string, config?: { params?: { from?: string } }) =>
+      Promise.resolve({
+        data:
+          url === '/tasks' && config?.params?.from === '2026-11-21'
+            ? [pastTask]
+            : url.startsWith('/notes/day/')
+              ? { date: '2026-11-21', content: '' }
+              : [],
+      }),
+    )
+
+    renderWithClient(
+      <PlanningCalendarBlock today="2026-11-22" onAddTask={vi.fn()} addPending={false} menuFor={() => ({
+        onToggleTag: vi.fn(),
+        onAddSubtask: vi.fn(),
+        onChangeDate: vi.fn(),
+        onDelete: vi.fn(),
+      })} />,
+    )
+
+    fireEvent.click(screen.getByRole('gridcell', { name: /^Ngày 21\/11,/ }))
+
+    expect(await screen.findByRole('checkbox', { name: /Việc hôm qua/ })).not.toBeNull()
+    expect(screen.getByText('Ngày đã qua: chỉ đánh dấu xong hoặc chưa xong.')).not.toBeNull()
+    expect(screen.queryByPlaceholderText(/Thêm việc cho ngày/)).toBeNull()
+    expect(screen.queryByRole('button', { name: /Thao tác với/ })).toBeNull()
   })
 
   it('allows switching view mode between month and week', () => {

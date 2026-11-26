@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { DeadlineDto, TaskDto } from '../../api/types'
 import { groupTasksByDate } from './hooks'
@@ -37,7 +38,9 @@ const overdueStep: DeadlineDto = {
 
 function renderBoard(tasks: TaskDto[]) {
   const onArrange = vi.fn()
+  // Dòng hạn là <Link> sang trang Mục tiêu nên cần Router.
   render(
+    <MemoryRouter>
     <WeekDaysBoard
       dates={dates}
       today="2026-11-22"
@@ -53,7 +56,8 @@ function renderBoard(tasks: TaskDto[]) {
       )}
       onAdd={vi.fn()}
       onSaveNote={vi.fn()}
-    />,
+    />
+    </MemoryRouter>,
   )
   return onArrange
 }
@@ -75,7 +79,10 @@ describe('WeekDaysBoard', () => {
     expect(screen.getByRole('heading', { name: 'Thứ 2' })).not.toBeNull()
     expect(screen.getByRole('heading', { name: /Chủ nhật/ }).textContent).toContain('Hôm nay')
     expect(screen.getAllByText('Chưa có việc nào')).toHaveLength(6)
-    expect(screen.getByText(/Hạn bước: Làm xong 10 đề/).textContent).toContain('quá hạn')
+    const row = screen.getByRole('link', { name: /Hạn bước: Làm xong 10 đề/ })
+    expect(row.textContent).toContain('quá hạn')
+    expect(row.getAttribute('data-state')).toBe('overdue')
+    expect(row.getAttribute('href')).toBe(`/goals?goal=${overdueStep.goalId}`)
   })
 
   it('moves a task down inside its day with ArrowDown', () => {

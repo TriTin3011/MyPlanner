@@ -1,4 +1,5 @@
 import { Clock, Gift } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { GoalCardDto, GoalStatus } from '../../api/types'
 import { areaDisplay, formatDmy, GOAL_STATUS_LABEL, type AreaRef } from './lifeAreas'
@@ -10,6 +11,8 @@ export interface GoalCardProps {
   onOpen(id: string): void
   onToggleDone(id: string, done: boolean): void
   disabled?: boolean
+  // Sáng viền vài giây và cuộn tới giữa màn hình (đi từ dòng hạn ở Lịch/Tuần/Năm sang).
+  highlighted?: boolean
 }
 
 const STATUS_BADGE_CLASS: Record<GoalStatus, string> = {
@@ -19,18 +22,28 @@ const STATUS_BADGE_CLASS: Record<GoalStatus, string> = {
 }
 
 // Thẻ mục tiêu trong lưới 3 cột (SPEC §7.4). Toàn bộ số %, ngày còn lại và cờ `behind` lấy từ BE.
-export function GoalCard({ goal, area, onOpen, onToggleDone, disabled = false }: GoalCardProps) {
+export function GoalCard({ goal, area, onOpen, onToggleDone, disabled = false, highlighted = false }: GoalCardProps) {
+  const ref = useRef<HTMLElement>(null)
   const { t } = useTranslation()
   const isDone = goal.status === 'done'
   const areaInfo = areaDisplay(area)
   const AreaIcon = areaInfo.Icon
   const isOverdue = !isDone && goal.daysLeft < 0
 
+  useEffect(() => {
+    if (!highlighted) return
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ref.current?.scrollIntoView?.({ block: 'center', behavior: reduce ? 'auto' : 'smooth' })
+  }, [highlighted])
+
   // Mẫu "stretched button": thẻ là <article> thường, nút mở nằm ở tiêu đề và có ::after phủ kín thẻ
   // để bấm đâu trên thẻ cũng mở. Checkbox nằm trên lớp phủ (relative z-10) nên là phần tử ngang hàng,
   // không bị lồng trong role="button" (lồng control trong control là lỗi a11y, trình đọc màn hình bỏ qua).
   return (
-    <article className="sketch relative flex flex-col justify-between gap-1.5 bg-surface px-3.5 py-2.5 transition-transform focus-within:-translate-y-0.5 hover:-translate-y-0.5">
+    <article
+      ref={ref}
+      data-highlighted={highlighted || undefined}
+      className="sketch goal-card relative flex flex-col justify-between gap-1.5 bg-surface px-3.5 py-2.5 transition-transform focus-within:-translate-y-0.5 hover:-translate-y-0.5">
       <div className="space-y-1">
         {/* Hàng 1: Checkbox hoàn thành + Tiêu đề + Badge trạng thái */}
         <div className="flex items-center justify-between gap-2">

@@ -7,6 +7,7 @@ import { TaskMenu } from '../../components/TaskMenu'
 import { getTaskTags } from '../../components/taskTags'
 import { INTL_LOCALE } from '../../i18n/languages'
 import { parseDateKey } from '../../lib/dates'
+import { playCompleteSound } from '../../lib/sounds'
 import { useSettings } from '../../store/settings'
 
 interface TodayBacklogBlockProps {
@@ -118,7 +119,10 @@ export function TodayBacklogBlock({
                           type="checkbox"
                           checked={task.done}
                           disabled={isTaskPending}
-                          onChange={(e) => onToggleTask(task.id, e.target.checked)}
+                          onChange={(e) => {
+                            if (e.target.checked) playCompleteSound()
+                            onToggleTask(task.id, e.target.checked)
+                          }}
                           className="size-5 cursor-pointer accent-primary disabled:cursor-wait disabled:opacity-50"
                         />
                       </label>

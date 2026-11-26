@@ -1,8 +1,8 @@
-import { Flag } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DeadlineDto } from '../../api/types'
 import { AddTaskInput } from '../../components/AddTaskInput'
+import { DeadlineRow } from '../../components/DeadlineRow'
 import { NoteCollapsible } from '../../components/NoteCollapsible'
 import { formatDayMonth } from '../../lib/dates'
 
@@ -92,27 +92,5 @@ export function DayColumn({
         onSave={onSaveNote}
       />
     </section>
-  )
-}
-
-// Dòng hạn nền hồng: "⚑ Hạn bước: <bước> · <mục tiêu> · quá hạn" hoặc "⚑ Hạn mục tiêu: <mục tiêu>".
-// Cờ "quá hạn" BE đã tính sẵn (SPEC §13.4), FE chỉ hiện.
-export function DeadlineRow({ deadline }: { deadline: DeadlineDto }) {
-  const { t } = useTranslation()
-  const isStep = deadline.kind === 'step'
-  return (
-    <li
-      className={`flex items-start gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold ${
-        deadline.done ? 'bg-accent-tint text-ink-muted line-through' : 'bg-[var(--danger-bg)] text-danger'
-      }`}
-    >
-      <Flag size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
-      <span>
-        {isStep ? t('week.dayColumn.deadlineStep') : t('week.dayColumn.deadlineGoal')}: {deadline.title}
-        {isStep && <span className="font-medium"> · {deadline.goalTitle}</span>}
-        {deadline.overdue && <span> · {t('week.dayColumn.deadlineOverdue')}</span>}
-        {deadline.done && <span className="sr-only">{t('week.dayColumn.deadlineDoneSr')}</span>}
-      </span>
-    </li>
   )
 }

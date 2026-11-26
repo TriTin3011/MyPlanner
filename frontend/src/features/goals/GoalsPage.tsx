@@ -1,6 +1,7 @@
 import { Info, LoaderCircle, Plus, RotateCcw } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router'
 import { toLocalDateKey } from '../../lib/dates'
 import { AreaRadar } from './AreaRadar'
 import { GoalCardGrid } from './GoalCardGrid'
@@ -22,6 +23,9 @@ import {
   useUpdateStep,
 } from './hooks'
 import { areaDisplay } from './lifeAreas'
+
+// Thời gian sáng viền thẻ khớp độ dài animation `goal-flash` trong styles/sketch.css.
+const HIGHLIGHT_MS = 2600
 
 // Drawer đang đóng, đang tạo mới, hay đang sửa mục tiêu có id.
 type DrawerState = null | { mode: 'create' } | { mode: 'edit'; id: string }
@@ -48,6 +52,26 @@ export function GoalsPage() {
   const areas = useGoalAreas()
   const createArea = useCreateGoalArea()
   const deleteArea = useDeleteGoalArea()
+
+  // ?goal=<id> đến từ dòng hạn ở Lịch/Tuần/Năm: thẻ đó sáng viền rồi tham số tự gỡ (replace, không thêm
+  // mục lịch sử) để F5 hay quay lại không nháy lần nữa. Đếm giờ từ lúc board có dữ liệu, không từ lúc vào trang.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const highlightedId = searchParams.get('goal')
+  const boardReady = board.isSuccess
+  useEffect(() => {
+    if (!highlightedId || !boardReady) return
+    const timer = window.setTimeout(() => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev)
+          next.delete('goal')
+          return next
+        },
+        { replace: true },
+      )
+    }, HIGHLIGHT_MS)
+    return () => window.clearTimeout(timer)
+  }, [highlightedId, boardReady, setSearchParams])
 
   const drawerMutations = [createGoal, updateGoal, deleteGoal, addStep, updateStep, deleteStep, reorderSteps]
 
@@ -139,6 +163,7 @@ export function GoalsPage() {
           goals={goals}
           areas={data.areas}
           emptyText={emptyText}
+          highlightedId={highlightedId}
           onOpen={(id) => openDrawer({ mode: 'edit', id })}
           onToggleDone={(id, done) => {
             toggleDone.reset()
