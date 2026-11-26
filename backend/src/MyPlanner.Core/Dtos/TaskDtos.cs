@@ -42,6 +42,22 @@ public record RecurringTaskDto(
     bool Active,
     DateOnly StartDate,
     IReadOnlyList<DateOnly> SkippedDates,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    // Các trường thêm sau để lặp theo tháng: có giá trị mặc định nên file sao lưu cũ (thiếu trường) vẫn đọc được.
+    RecurrenceKind Kind = RecurrenceKind.Weekly,
+    int? MonthDay = null,
+    int? MonthWeek = null,
+    DateOnly? EndDate = null,
+    int Order = 0);
 
-public record SaveRecurringRequest(string Title, List<int> Weekdays, List<TaskTag>? Tags, bool Active, DateOnly StartDate);
+// Kind và các trường tháng có mặc định: client cũ (WPF, Flutter bản trước) chỉ gửi Weekdays vẫn chạy như cũ.
+public record SaveRecurringRequest(
+    string Title,
+    List<int> Weekdays,
+    List<TaskTag>? Tags,
+    bool Active,
+    DateOnly StartDate,
+    RecurrenceKind Kind = RecurrenceKind.Weekly,
+    int? MonthDay = null,
+    int? MonthWeek = null,
+    DateOnly? EndDate = null);

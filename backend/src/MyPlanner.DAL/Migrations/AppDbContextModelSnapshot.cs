@@ -328,6 +328,23 @@ namespace MyPlanner.DAL.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateOnly?>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int?>("MonthDay")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MonthWeek")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer");
+
                     b.PrimitiveCollection<List<DateOnly>>("SkippedDates")
                         .IsRequired()
                         .HasColumnType("date[]");

@@ -16,7 +16,8 @@ public static class Projections
         t.RecurringId, t.Order, t.CreatedAt, t.UpdatedAt);
 
     public static readonly Expression<Func<RecurringTask, RecurringTaskDto>> Recurring = r => new RecurringTaskDto(
-        r.Id, r.Title, r.Weekdays, r.Tags, r.Active, r.StartDate, r.SkippedDates, r.CreatedAt);
+        r.Id, r.Title, r.Weekdays, r.Tags, r.Active, r.StartDate, r.SkippedDates, r.CreatedAt,
+        r.Kind, r.MonthDay, r.MonthWeek, r.EndDate, r.Order);
 
     public static readonly Expression<Func<Habit, HabitDto>> Habit = h => new HabitDto(
         h.Id, h.Title, h.Order, h.Active, h.StartDate, h.CreatedAt, h.ArchivedAt);

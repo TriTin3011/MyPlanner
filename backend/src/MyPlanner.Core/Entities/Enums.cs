@@ -6,6 +6,14 @@ namespace MyPlanner.Core.Entities;
 // JsonStringEnumMemberName: JSON ghi "urgent", "not_started" đúng như SPEC §12 thay vì số 0, 1.
 // Đặt converter ngay trên enum (không cấu hình ở Program.cs) để WPF/Flutter đọc Core cũng ra cùng chuỗi.
 
+[JsonConverter(typeof(JsonStringEnumConverter<RecurrenceKind>))]
+public enum RecurrenceKind
+{
+    [JsonStringEnumMemberName("weekly")] Weekly,             // các thứ trong tuần (Weekdays)
+    [JsonStringEnumMemberName("monthDay")] MonthDay,         // ngày N mỗi tháng (MonthDay)
+    [JsonStringEnumMemberName("monthWeekday")] MonthWeekday, // thứ X của tuần thứ K mỗi tháng (Weekdays[0] + MonthWeek)
+}
+
 [JsonConverter(typeof(JsonStringEnumConverter<TaskTag>))]
 public enum TaskTag
 {

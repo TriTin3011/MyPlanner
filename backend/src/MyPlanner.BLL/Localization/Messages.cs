@@ -20,6 +20,10 @@ public static class Messages
     public static string DuplicateIds => Text("Danh sách id bị trùng.", "The ID list contains duplicates.");
     public static string RecurringWeekdayRequired => Text("Chọn ít nhất một thứ trong tuần.", "Select at least one weekday.");
     public static string RecurringWeekdayRange => Text("Thứ phải từ 1 (Thứ 2) đến 7 (Chủ nhật).", "Weekday must be from 1 (Monday) to 7 (Sunday).");
+    public static string RecurringMonthDayRange => Text("Ngày trong tháng phải từ 1 đến 31.", "Day of month must be from 1 to 31.");
+    public static string RecurringSingleWeekday => Text("Chọn đúng một thứ.", "Select exactly one weekday.");
+    public static string RecurringMonthWeekRange => Text("Tuần trong tháng phải từ 1 đến 4, hoặc tuần cuối.", "Week of month must be 1 to 4, or the last week.");
+    public static string RecurringEndBeforeStart => Text("\"Đến ngày\" phải sau hoặc bằng \"Từ ngày\".", "End date must be on or after the start date.");
     public static string MaterializeDateOrder => Text("'to' phải sau hoặc bằng 'from'.", "'to' must be on or after 'from'.");
     public static string MaterializeMaximumRange => Text("Khoảng tối đa 62 ngày.", "The range cannot exceed 62 days.");
     public static string GoalTitleRequired => Text("Tên mục tiêu không được trống.", "Goal title is required.");

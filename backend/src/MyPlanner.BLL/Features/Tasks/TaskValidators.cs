@@ -1,6 +1,8 @@
 using FluentValidation;
 using MyPlanner.BLL.Localization;
+using MyPlanner.Core.Domain;
 using MyPlanner.Core.Dtos;
+using MyPlanner.Core.Entities;
 
 namespace MyPlanner.BLL.Features.Tasks;
 
@@ -29,8 +31,20 @@ public class SaveRecurringRequestValidator : AbstractValidator<SaveRecurringRequ
     public SaveRecurringRequestValidator()
     {
         RuleFor(x => x.Title).NotEmpty().WithMessage(_ => Messages.TaskTitleRequired).MaximumLength(500);
-        RuleFor(x => x.Weekdays).NotEmpty().WithMessage(_ => Messages.RecurringWeekdayRequired);
+        RuleFor(x => x.Kind).IsInEnum();
         RuleForEach(x => x.Weekdays).InclusiveBetween(1, 7).WithMessage(_ => Messages.RecurringWeekdayRange);
+        // Mỗi kiểu lặp cần trường riêng; trường của kiểu khác bị bỏ qua (service xoá về null).
+        When(x => x.Kind == RecurrenceKind.Weekly, () =>
+            RuleFor(x => x.Weekdays).NotEmpty().WithMessage(_ => Messages.RecurringWeekdayRequired));
+        When(x => x.Kind == RecurrenceKind.MonthDay, () =>
+            RuleFor(x => x.MonthDay).NotNull().InclusiveBetween(1, 31).WithMessage(_ => Messages.RecurringMonthDayRange));
+        When(x => x.Kind == RecurrenceKind.MonthWeekday, () =>
+        {
+            RuleFor(x => x.Weekdays).Must(w => w.Count == 1).WithMessage(_ => Messages.RecurringSingleWeekday);
+            RuleFor(x => x.MonthWeek).NotNull().InclusiveBetween(1, Recurrence.LastWeek).WithMessage(_ => Messages.RecurringMonthWeekRange);
+        });
+        RuleFor(x => x.EndDate).GreaterThanOrEqualTo(x => x.StartDate).When(x => x.EndDate is not null)
+            .WithMessage(_ => Messages.RecurringEndBeforeStart);
     }
 }
 

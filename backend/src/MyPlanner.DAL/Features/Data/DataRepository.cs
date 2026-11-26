@@ -69,6 +69,7 @@ public class DataRepository(AppDbContext db) : IDataRepository
         {
             Id = recurringIds[r.Id], Title = r.Title, Weekdays = [.. r.Weekdays], Tags = [.. r.Tags], Active = r.Active,
             StartDate = r.StartDate, SkippedDates = [.. r.SkippedDates], CreatedAt = r.CreatedAt,
+            Kind = r.Kind, MonthDay = r.MonthDay, MonthWeek = r.MonthWeek, EndDate = r.EndDate, Order = r.Order,
         }));
         db.Habits.AddRange(d.Habits.Select(h => new Habit
         {

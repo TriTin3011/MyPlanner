@@ -231,4 +231,38 @@ public class RecurrenceTests
         all.Active = false;
         Assert.Empty(Recurrence.DatesToCreate(all, Today, Today.AddDays(3), Today, new HashSet<DateOnly>()));
     }
+
+    [Fact]
+    public void Stops_after_end_date()
+    {
+        var all = Rule(1, 2, 3, 4, 5, 6, 7);
+        all.EndDate = Today.AddDays(1);
+        var dates = Recurrence.DatesToCreate(all, Today, Today.AddDays(7), Today, new HashSet<DateOnly>()).ToList();
+        Assert.Equal([Today, Today.AddDays(1)], dates);
+    }
+
+    [Theory]
+    [InlineData(29, 2026, 11, 29, true)]
+    [InlineData(29, 2026, 11, 28, false)]
+    [InlineData(31, 2026, 11, 30, true)]  // tháng 11 không có ngày 31 → lấy ngày cuối tháng
+    [InlineData(31, 2026, 12, 30, false)] // tháng 12 có ngày 31 → ngày 30 không khớp
+    [InlineData(30, 2027, 2, 28, true)]
+    public void Month_day_clamps_to_last_day_of_month(int monthDay, int y, int m, int d, bool expected)
+    {
+        var rule = new RecurringTask { Kind = RecurrenceKind.MonthDay, MonthDay = monthDay };
+        Assert.Equal(expected, Recurrence.Matches(rule, new DateOnly(y, m, d)));
+    }
+
+    [Theory]
+    [InlineData(6, 5, 2026, 11, 28, true)]  // T7 cuối tháng 11/2026 là 28/11
+    [InlineData(6, 5, 2026, 11, 21, false)]
+    [InlineData(6, 4, 2026, 11, 28, true)]  // 28/11 cũng là T7 thứ 4
+    [InlineData(1, 1, 2026, 11, 2, true)]   // T2 đầu tiên của tháng 11/2026
+    [InlineData(1, 1, 2026, 11, 9, false)]
+    [InlineData(1, 5, 2026, 11, 30, true)]  // tháng có 5 ngày T2: tuần cuối là lần thứ 5
+    public void Month_weekday_matches_nth_or_last_weekday(int weekday, int week, int y, int m, int d, bool expected)
+    {
+        var rule = new RecurringTask { Kind = RecurrenceKind.MonthWeekday, Weekdays = [weekday], MonthWeek = week };
+        Assert.Equal(expected, Recurrence.Matches(rule, new DateOnly(y, m, d)));
+    }
 }

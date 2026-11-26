@@ -12,5 +12,6 @@ public interface IRecurringService
     Task<RecurringTaskDto> CreateAsync(SaveRecurringRequest req, CancellationToken ct);
     Task<RecurringTaskDto> UpdateAsync(Guid id, SaveRecurringRequest req, CancellationToken ct);
     Task DeleteAsync(Guid id, CancellationToken ct);
+    Task ReorderAsync(IReadOnlyList<Guid> ids, CancellationToken ct);
     Task<int> MaterializeAsync(DateOnly from, DateOnly to, DateOnly today, CancellationToken ct);
 }

@@ -19,6 +19,15 @@ public class RecurringController(IRecurringService recurring) : ControllerBase
         return Created($"/api/recurring/{dto.Id}", dto);
     }
 
+    // Kéo thả trong modal Việc lặp lại. "reorder" không phải guid nên không đụng route "{id:guid}".
+    [HttpPut("reorder")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Reorder(ReorderRequest req, CancellationToken ct)
+    {
+        await recurring.ReorderAsync(req.Ids, ct);
+        return NoContent();
+    }
+
     [HttpPut("{id:guid}")]
     public Task<RecurringTaskDto> Update(Guid id, SaveRecurringRequest req, CancellationToken ct) => recurring.UpdateAsync(id, req, ct);
 

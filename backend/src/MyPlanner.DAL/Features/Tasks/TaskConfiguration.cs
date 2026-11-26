@@ -37,6 +37,8 @@ public class RecurringTaskConfiguration : IEntityTypeConfiguration<RecurringTask
         b.ToTable("RecurringTasks");
         b.Property(r => r.Title).HasMaxLength(500);
         b.PrimitiveCollection(r => r.Tags).ElementType().HasConversion<string>();
+        // Lưu chữ ("Weekly") thay số 0, 1, 2: đọc DB dễ hiểu và thêm kiểu mới không làm lệch giá trị cũ.
+        b.Property(r => r.Kind).HasConversion<string>().HasMaxLength(20);
         // Weekdays → integer[], SkippedDates → date[]: Npgsql map sẵn, không cần cấu hình thêm.
     }
 }

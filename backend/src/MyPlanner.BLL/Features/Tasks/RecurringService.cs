@@ -16,13 +16,10 @@ public class RecurringService(IRecurringRepository rules, ITaskRepository tasks,
         var rule = new RecurringTask
         {
             Id = Guid.NewGuid(),
-            Title = req.Title.Trim(),
-            Weekdays = req.Weekdays.Distinct().Order().ToList(),
-            Tags = req.Tags?.Distinct().ToList() ?? [],
-            Active = req.Active,
-            StartDate = req.StartDate,
+            Order = await rules.NextOrderAsync(ct),
             CreatedAt = clock.GetUtcNow(),
         };
+        Apply(rule, req);
         rules.Add(rule);
         await rules.SaveChangesAsync(ct);
         return (await rules.GetAsync(rule.Id, ct))!;
@@ -31,13 +28,33 @@ public class RecurringService(IRecurringRepository rules, ITaskRepository tasks,
     public async Task<RecurringTaskDto> UpdateAsync(Guid id, SaveRecurringRequest req, CancellationToken ct)
     {
         var rule = await rules.FindAsync(id, ct) ?? throw AppException.NotFound(Messages.RecurringTask);
+        Apply(rule, req);
+        await rules.SaveChangesAsync(ct);
+        return (await rules.GetAsync(id, ct))!;
+    }
+
+    // Chép request vào entity. Trường không thuộc kiểu lặp đang chọn được xoá về null để DB không giữ
+    // giá trị "mồ côi" (VD đổi từ "ngày 29 mỗi tháng" sang "hằng tuần" thì MonthDay về null).
+    private static void Apply(RecurringTask rule, SaveRecurringRequest req)
+    {
         rule.Title = req.Title.Trim();
-        rule.Weekdays = req.Weekdays.Distinct().Order().ToList();
+        rule.Kind = req.Kind;
+        rule.Weekdays = req.Kind == RecurrenceKind.MonthDay ? [] : req.Weekdays.Distinct().Order().ToList();
+        rule.MonthDay = req.Kind == RecurrenceKind.MonthDay ? req.MonthDay : null;
+        rule.MonthWeek = req.Kind == RecurrenceKind.MonthWeekday ? req.MonthWeek : null;
         rule.Tags = req.Tags?.Distinct().ToList() ?? [];
         rule.Active = req.Active;
         rule.StartDate = req.StartDate;
+        rule.EndDate = req.EndDate;
+    }
+
+    // Kéo thả trong modal: gán Order theo đúng thứ tự id gửi lên.
+    public async Task ReorderAsync(IReadOnlyList<Guid> ids, CancellationToken ct)
+    {
+        var all = (await rules.FindAllAsync(ct)).ToDictionary(r => r.Id);
+        if (ids.Any(id => !all.ContainsKey(id))) throw AppException.NotFound(Messages.RecurringTask);
+        for (var i = 0; i < ids.Count; i++) all[ids[i]].Order = i;
         await rules.SaveChangesAsync(ct);
-        return (await rules.GetAsync(id, ct))!;
     }
 
     // Xoá khuôn: các Task đã sinh vẫn giữ (là lịch sử), chỉ không sinh thêm.
