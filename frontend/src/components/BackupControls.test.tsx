@@ -79,7 +79,7 @@ describe('BackupControls', () => {
       </QueryClientProvider>,
     )
 
-    const fileInput = screen.getByLabelText('Nhập dữ liệu') as HTMLInputElement
+    const fileInput = screen.getByLabelText('Nhập dữ liệu (.json)') as HTMLInputElement
     const file = new File([JSON.stringify(sampleBackup)], 'mam-backup-2026-11-22.json', {
       type: 'application/json',
     })
@@ -108,7 +108,7 @@ describe('BackupControls', () => {
       </QueryClientProvider>,
     )
 
-    const fileInput = screen.getByLabelText('Nhập dữ liệu') as HTMLInputElement
+    const fileInput = screen.getByLabelText('Nhập dữ liệu (.json)') as HTMLInputElement
     const file = new File([JSON.stringify({ ...sampleBackup, version: 99 })], 'bad.json', {
       type: 'application/json',
     })

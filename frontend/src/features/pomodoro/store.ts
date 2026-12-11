@@ -13,6 +13,7 @@ import {
   resetTimer,
   skipTimer,
   startTimer,
+  stopTimer,
   switchMode,
 } from './pomodoro'
 
@@ -20,6 +21,7 @@ interface PomodoroState extends PomodoroTimer {
   start: () => void
   pause: () => void
   reset: () => void
+  stop: () => void
   skip: () => void
   finish: () => void
   selectMode: (mode: PomodoroMode) => void
@@ -37,6 +39,7 @@ export const usePomodoro = create<PomodoroState>()(
       start: () => set((s) => startTimer(s, Date.now())),
       pause: () => set((s) => pauseTimer(s, Date.now())),
       reset: () => set((s) => resetTimer(s)),
+      stop: () => set((s) => stopTimer(s)),
       skip: () => set((s) => skipTimer(s)),
       finish: () => set((s) => finishTimer(s, toLocalDateKey(new Date()), Date.now())),
       selectMode: (mode) => set((s) => switchMode(s, mode)),

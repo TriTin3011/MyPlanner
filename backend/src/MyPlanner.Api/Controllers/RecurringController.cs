@@ -28,14 +28,18 @@ public class RecurringController(IRecurringService recurring) : ControllerBase
         return NoContent();
     }
 
+    // ?today=YYYY-MM-DD (giờ client): có thì dọn việc tương lai chưa xong không còn khớp lịch mới.
+    // Không bắt buộc để WPF/Flutter bản cũ vẫn gọi được (khi đó giữ nguyên việc đã sinh).
     [HttpPut("{id:guid}")]
-    public Task<RecurringTaskDto> Update(Guid id, SaveRecurringRequest req, CancellationToken ct) => recurring.UpdateAsync(id, req, ct);
+    public Task<RecurringTaskDto> Update(Guid id, SaveRecurringRequest req, [FromQuery] DateOnly? today, CancellationToken ct) =>
+        recurring.UpdateAsync(id, req, today, ct);
 
+    // ?today=YYYY-MM-DD: có thì xoá luôn việc từ hôm nay trở đi chưa xong của quy tắc này.
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
+    public async Task<IActionResult> Delete(Guid id, [FromQuery] DateOnly? today, CancellationToken ct)
     {
-        await recurring.DeleteAsync(id, ct);
+        await recurring.DeleteAsync(id, today, ct);
         return NoContent();
     }
 

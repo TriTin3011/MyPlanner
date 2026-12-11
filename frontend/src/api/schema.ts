@@ -2087,7 +2087,9 @@ export interface paths {
         get?: never;
         put: {
             parameters: {
-                query?: never;
+                query?: {
+                    today?: string;
+                };
                 header?: never;
                 path: {
                     id: string;
@@ -2118,7 +2120,9 @@ export interface paths {
         post?: never;
         delete: {
             parameters: {
-                query?: never;
+                query?: {
+                    today?: string;
+                };
                 header?: never;
                 path: {
                     id: string;

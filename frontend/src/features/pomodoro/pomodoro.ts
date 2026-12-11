@@ -68,6 +68,12 @@ export function skipTimer(timer: PomodoroTimer): PomodoroTimer {
   return switchMode(timer, timer.mode === 'focus' ? 'break' : 'focus')
 }
 
+// Tắt hẳn (nút X ở thanh nhỏ): dừng đếm và quay về phiên tập trung chưa chạy, nên isStarted() thành false và thanh ẩn.
+// Khác resetTimer ở chỗ luôn về chế độ tập trung; số phiên đã xong trong ngày giữ nguyên.
+export function stopTimer(timer: PomodoroTimer): PomodoroTimer {
+  return switchMode(timer, 'focus')
+}
+
 export function sessionsToday(timer: PomodoroTimer, today: string) {
   return timer.sessionsDate === today ? timer.sessionsCount : 0
 }

@@ -276,6 +276,7 @@ public class DashboardServiceTests : IDisposable
         public Task<List<TaskItem>> FindUndoneBeforeAsync(DateOnly today, CancellationToken ct) => throw new NotSupportedException();
         public Task<int> NextOrderAsync(DateOnly date, CancellationToken ct) => throw new NotSupportedException();
         public Task<HashSet<(Guid RecurringId, DateOnly Date)>> RecurringDatesAsync(DateOnly from, DateOnly to, CancellationToken ct) => throw new NotSupportedException();
+        public Task<List<TaskItem>> FindUpcomingOfRuleAsync(Guid recurringId, DateOnly today, CancellationToken ct) => throw new NotSupportedException();
         public Task<int> DeleteRangeAsync(DateOnly from, DateOnly to, CancellationToken ct) => throw new NotSupportedException();
         public void Add(TaskItem task) => throw new NotSupportedException();
         public void Remove(TaskItem task) => throw new NotSupportedException();

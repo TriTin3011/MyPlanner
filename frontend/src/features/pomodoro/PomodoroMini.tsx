@@ -1,4 +1,4 @@
-import { GripVertical, Maximize2, Pause, PictureInPicture2, Play, RotateCcw } from 'lucide-react'
+import { GripVertical, Maximize2, Pause, PictureInPicture2, Play, RotateCcw, X } from 'lucide-react'
 import {
   type ComponentPropsWithRef,
   type KeyboardEvent,
@@ -34,6 +34,8 @@ interface CompactProps {
   onFloat?: () => void
   // Phần tử đứng đầu hàng, thanh nhỏ trong trang dùng làm tay nắm kéo.
   handle?: ReactNode
+  // Phần tử đặt ở góc (nút X tắt đồng hồ), chỉ thanh nhỏ trong trang dùng.
+  corner?: ReactNode
   sectionProps?: ComponentPropsWithRef<'section'>
 }
 
@@ -43,6 +45,7 @@ interface CompactProps {
 export function PomodoroMini({ onExpand, onFloat }: Pick<CompactProps, 'onExpand' | 'onFloat'>) {
   const { t } = useTranslation()
   const started = usePomodoro(isStarted)
+  const stop = usePomodoro((s) => s.stop)
   const saved = useSettings((s) => s.pomodoroPosition)
   const save = useSettings((s) => s.setPomodoroPosition)
   const [position, setPosition] = useState<Point | null>(saved ?? null)
@@ -147,12 +150,24 @@ export function PomodoroMini({ onExpand, onFloat }: Pick<CompactProps, 'onExpand
           <GripVertical size={16} aria-hidden />
         </button>
       }
+      corner={
+        // Nút tròn nhỏ đè lên góc phải trên. Hình chỉ 24px nhưng `before:` nới vùng bấm ra 40px cho ngón tay.
+        <button
+          type="button"
+          aria-label={t('pomodoro.stop')}
+          title={t('pomodoro.stop')}
+          onClick={stop}
+          className="absolute -top-2.5 -right-2.5 grid size-6 cursor-pointer place-items-center rounded-full border-2 border-ink bg-paper text-ink-muted before:absolute before:-inset-2 before:content-[''] hover:bg-danger-bg hover:text-danger focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+        >
+          <X size={13} strokeWidth={3} aria-hidden="true" />
+        </button>
+      }
     />
   )
 }
 
 // Dùng chung cho thanh nhỏ trong trang và cửa sổ nổi, nên hai nơi luôn cùng nút và cùng số.
-export function PomodoroCompact({ className, onExpand, onFloat, handle, sectionProps }: CompactProps) {
+export function PomodoroCompact({ className, onExpand, onFloat, handle, corner, sectionProps }: CompactProps) {
   const { t } = useTranslation()
   const timer = usePomodoro()
   const running = timer.endsAt !== null
@@ -211,6 +226,7 @@ export function PomodoroCompact({ className, onExpand, onFloat, handle, sectionP
       >
         <Maximize2 size={16} aria-hidden="true" />
       </button>
+      {corner}
     </section>
   )
 }

@@ -45,6 +45,12 @@ public class TaskRepository(AppDbContext db) : ITaskRepository
         return rows.Select(r => (r.RecurringId, r.Date)).ToHashSet();
     }
 
+    // Việc do rule sinh, từ hôm nay trở đi, chưa xong, chưa bị dời ngày (OriginalDate null).
+    // Việc đã xong hoặc đã dời là dấu vết người dùng đã đụng tới, nên không nằm trong danh sách dọn.
+    public Task<List<TaskItem>> FindUpcomingOfRuleAsync(Guid recurringId, DateOnly today, CancellationToken ct) =>
+        db.Tasks.Where(t => t.RecurringId == recurringId && !t.Done && t.Date >= today && t.OriginalDate == null)
+            .ToListAsync(ct);
+
     // ExecuteDeleteAsync: một câu DELETE thẳng xuống DB, không tải entity lên bộ nhớ.
     public Task<int> DeleteRangeAsync(DateOnly from, DateOnly to, CancellationToken ct) =>
         db.Tasks.Where(t => t.Date >= from && t.Date <= to).ExecuteDeleteAsync(ct);

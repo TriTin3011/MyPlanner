@@ -11,6 +11,7 @@ import {
   sessionsToday,
   skipTimer,
   startTimer,
+  stopTimer,
   switchMode,
   timerPhase,
 } from './pomodoro'
@@ -53,6 +54,15 @@ describe('pomodoro', () => {
     expect(timerPhase(startTimer(waiting, 1000))).toBe('running')
     expect(isStarted(resetTimer(waiting))).toBe(false)
     expect(isStarted(switchMode(waiting, 'break'))).toBe(false)
+  })
+
+  it('stops a running break and goes back to a fresh focus session, keeping the day count', () => {
+    const onBreak = finishTimer(startTimer(INITIAL_TIMER, 0), '2026-11-24', 0)
+    const stopped = stopTimer(onBreak)
+    expect(stopped.mode).toBe('focus')
+    expect(isStarted(stopped)).toBe(false)
+    expect(remainingMs(stopped, 0)).toBe(25 * 60_000)
+    expect(sessionsToday(stopped, '2026-11-24')).toBe(1)
   })
 
   it('treats a state saved before the awaiting flag existed as ready', () => {

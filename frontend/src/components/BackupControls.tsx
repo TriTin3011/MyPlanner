@@ -1,9 +1,9 @@
-import { Download, LoaderCircle, Upload } from 'lucide-react'
+import { Download, FileSpreadsheet, LoaderCircle, Upload } from 'lucide-react'
 import { type ChangeEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import type { BackupDto, ImportResultDto } from '../api/types'
-import { exportBackupData, importBackupData } from '../lib/backup'
+import { exportActivityCsv, exportBackupData, importBackupData } from '../lib/backup'
 import { Modal } from './Modal'
 
 // Cụm nút Xuất / Nhập dữ liệu sao lưu (SPEC §14.3). Dùng trong ThemePicker popover (desktop/tablet) và MobileMenu.
@@ -12,23 +12,25 @@ export function BackupControls({ compact = false }: { compact?: boolean }) {
   const queryClient = useQueryClient()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const [exporting, setExporting] = useState(false)
+  // Định dạng đang xuất (null = rảnh). Một biến cho cả hai nút để không bấm xuất chồng nhau.
+  const [exporting, setExporting] = useState<'json' | 'csv' | null>(null)
   const [importing, setImporting] = useState(false)
   const [inlineError, setInlineError] = useState<string | null>(null)
   const [modalError, setModalError] = useState<string | null>(null)
   const [pendingFile, setPendingFile] = useState<{ name: string; payload: BackupDto } | null>(null)
   const [importResult, setImportResult] = useState<ImportResultDto | null>(null)
 
-  async function handleExport() {
+  async function handleExport(format: 'json' | 'csv') {
     if (exporting) return
-    setExporting(true)
+    setExporting(format)
     setInlineError(null)
     try {
-      await exportBackupData()
+      if (format === 'json') await exportBackupData()
+      else await exportActivityCsv(t)
     } catch (err) {
       setInlineError(err instanceof Error && err.message ? err.message : t('backup.exportError'))
     } finally {
-      setExporting(false)
+      setExporting(null)
     }
   }
 
@@ -81,19 +83,27 @@ export function BackupControls({ compact = false }: { compact?: boolean }) {
 
   return (
     <div className={compact ? 'flex flex-col gap-1.5' : 'flex flex-col gap-1'}>
-      <button
-        type="button"
-        onClick={handleExport}
-        disabled={exporting}
-        className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 text-left text-sm font-semibold text-ink hover:bg-accent-tint focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none disabled:cursor-wait disabled:opacity-60"
-      >
-        {exporting ? (
-          <LoaderCircle size={16} className="shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-        ) : (
-          <Download size={16} className="shrink-0 text-primary" aria-hidden="true" />
-        )}
-        <span className="truncate">{exporting ? t('backup.exporting') : t('backup.exportJson')}</span>
-      </button>
+      {(
+        [
+          ['json', Download, t('backup.exportJson')],
+          ['csv', FileSpreadsheet, t('backup.exportCsv')],
+        ] as const
+      ).map(([format, Icon, label]) => (
+        <button
+          key={format}
+          type="button"
+          onClick={() => handleExport(format)}
+          disabled={exporting !== null}
+          className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 text-left text-sm font-semibold text-ink hover:bg-accent-tint focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none disabled:cursor-wait disabled:opacity-60"
+        >
+          {exporting === format ? (
+            <LoaderCircle size={16} className="shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+          ) : (
+            <Icon size={16} className="shrink-0 text-primary" aria-hidden="true" />
+          )}
+          <span className="truncate">{exporting === format ? t('backup.exporting') : label}</span>
+        </button>
+      ))}
 
       <button
         type="button"

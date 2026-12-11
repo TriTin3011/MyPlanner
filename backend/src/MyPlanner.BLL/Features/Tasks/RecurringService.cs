@@ -25,10 +25,19 @@ public class RecurringService(IRecurringRepository rules, ITaskRepository tasks,
         return (await rules.GetAsync(rule.Id, ct))!;
     }
 
-    public async Task<RecurringTaskDto> UpdateAsync(Guid id, SaveRecurringRequest req, CancellationToken ct)
+    // Sửa rule (tạm dừng, đổi thứ, đặt ngày kết thúc…): việc tương lai chưa xong mà lịch mới không còn
+    // "muốn" thì xoá; việc vẫn khớp thì giữ (giữ cả chỉnh sửa riêng của người dùng trên việc đó).
+    // Ngày mới khớp lịch sẽ do materialize sinh thêm (client gọi ngay sau khi sửa).
+    public async Task<RecurringTaskDto> UpdateAsync(Guid id, SaveRecurringRequest req, DateOnly? today, CancellationToken ct)
     {
         var rule = await rules.FindAsync(id, ct) ?? throw AppException.NotFound(Messages.RecurringTask);
         Apply(rule, req);
+        if (today is { } day)
+        {
+            foreach (var task in await tasks.FindUpcomingOfRuleAsync(id, day, ct))
+                if (!Recurrence.Covers(rule, task.Date)) tasks.Remove(task);
+        }
+        // Rule và Task dùng chung một AppDbContext (scoped), nên một lần SaveChanges ghi cả hai trong một transaction.
         await rules.SaveChangesAsync(ct);
         return (await rules.GetAsync(id, ct))!;
     }
@@ -57,10 +66,15 @@ public class RecurringService(IRecurringRepository rules, ITaskRepository tasks,
         await rules.SaveChangesAsync(ct);
     }
 
-    // Xoá khuôn: các Task đã sinh vẫn giữ (là lịch sử), chỉ không sinh thêm.
-    public async Task DeleteAsync(Guid id, CancellationToken ct)
+    // Xoá khuôn: việc của các ngày đã qua và việc đã xong giữ làm lịch sử (thống kê không đổi);
+    // việc từ hôm nay trở đi chưa xong là việc "sinh trước", chưa xảy ra, nên xoá theo.
+    public async Task DeleteAsync(Guid id, DateOnly? today, CancellationToken ct)
     {
         var rule = await rules.FindAsync(id, ct) ?? throw AppException.NotFound(Messages.RecurringTask);
+        if (today is { } day)
+        {
+            foreach (var task in await tasks.FindUpcomingOfRuleAsync(id, day, ct)) tasks.Remove(task);
+        }
         rules.Remove(rule);
         await rules.SaveChangesAsync(ct);
     }

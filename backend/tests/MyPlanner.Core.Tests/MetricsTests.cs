@@ -202,6 +202,23 @@ public class RecurrenceTests
     };
 
     [Fact]
+    public void Covers_only_active_matching_days_inside_range_and_not_skipped()
+    {
+        var rule = Rule(1, 3); // T2, T4
+        Assert.True(Recurrence.Covers(rule, Today));                 // T4
+        Assert.False(Recurrence.Covers(rule, Today.AddDays(1)));     // T5: không khớp thứ
+
+        rule.SkippedDates.Add(Today);
+        Assert.False(Recurrence.Covers(rule, Today));
+
+        rule.EndDate = Today.AddDays(2);
+        Assert.False(Recurrence.Covers(rule, Today.AddDays(5)));     // T2 tuần sau nhưng sau EndDate
+
+        rule.Active = false;
+        Assert.False(Recurrence.Covers(rule, new DateOnly(2026, 11, 16)));
+    }
+
+    [Fact]
     public void Creates_only_matching_weekdays()
     {
         var dates = Recurrence.DatesToCreate(Rule(1, 3), new(2026, 11, 16), new(2026, 11, 22), Today, new HashSet<DateOnly>()).ToList();

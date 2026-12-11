@@ -18,6 +18,7 @@ public interface ITaskRepository
     Task<List<TaskItem>> FindUndoneBeforeAsync(DateOnly today, CancellationToken ct);
     Task<int> NextOrderAsync(DateOnly date, CancellationToken ct);
     Task<HashSet<(Guid RecurringId, DateOnly Date)>> RecurringDatesAsync(DateOnly from, DateOnly to, CancellationToken ct);
+    Task<List<TaskItem>> FindUpcomingOfRuleAsync(Guid recurringId, DateOnly today, CancellationToken ct);
     Task<int> DeleteRangeAsync(DateOnly from, DateOnly to, CancellationToken ct);
 
     void Add(TaskItem task);

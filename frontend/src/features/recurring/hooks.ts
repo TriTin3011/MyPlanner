@@ -20,17 +20,18 @@ export async function createRecurring(request: SaveRecurringRequest) {
   return response.data
 }
 
-export async function updateRecurring({ id, request }: { id: string; request: SaveRecurringRequest }) {
-  const response = await api.put<RecurringTaskDto>(`/recurring/${id}`, request)
+// `today` gửi qua query để BE dọn việc tương lai chưa xong mà lịch mới không còn khớp (SPEC §12.2).
+export async function updateRecurring(today: string, { id, request }: { id: string; request: SaveRecurringRequest }) {
+  const response = await api.put<RecurringTaskDto>(`/recurring/${id}`, request, { params: { today } })
   return response.data
 }
 
-export async function deleteRecurring(id: string) {
-  await api.delete(`/recurring/${id}`)
+// Xoá quy tắc: BE xoá luôn việc từ `today` trở đi chưa xong; việc ngày đã qua và việc đã xong giữ làm lịch sử.
+export async function deleteRecurring(today: string, id: string) {
+  await api.delete(`/recurring/${id}`, { params: { today } })
 }
 
 // Sau mỗi thay đổi quy tắc: sinh Task cho hôm nay..+7 rồi làm mới danh sách quy tắc và mọi màn có Task.
-// Xoá hay tắt quy tắc không xoá các Task đã sinh (giữ lịch sử), chỉ ngừng sinh thêm.
 function useRecurringMutation<TInput, TResult>(mutationFn: (input: TInput) => Promise<TResult>, today: string) {
   const queryClient = useQueryClient()
   return useMutation({
@@ -54,11 +55,14 @@ export function useCreateRecurring(today: string) {
 }
 
 export function useUpdateRecurring(today: string) {
-  return useRecurringMutation(updateRecurring, today)
+  return useRecurringMutation(
+    (input: { id: string; request: SaveRecurringRequest }) => updateRecurring(today, input),
+    today,
+  )
 }
 
 export function useDeleteRecurring(today: string) {
-  return useRecurringMutation(deleteRecurring, today)
+  return useRecurringMutation((id: string) => deleteRecurring(today, id), today)
 }
 
 export async function reorderRecurring(ids: string[]) {

@@ -28,6 +28,15 @@ public static class Recurrence
         }
     }
 
+    // Rule hiện tại còn "muốn" có việc ở ngày `day` không: đang bật, trong [StartDate, EndDate], khớp kiểu lặp,
+    // chưa bị bỏ qua. Dùng khi sửa rule để dọn việc tương lai đã sinh theo lịch cũ (SPEC §12.2).
+    public static bool Covers(RecurringTask rule, DateOnly day) =>
+        rule.Active
+        && day >= rule.StartDate
+        && (rule.EndDate is not { } end || day <= end)
+        && Matches(rule, day)
+        && !rule.SkippedDates.Contains(day);
+
     // Ngày `day` có thuộc lịch của rule không (chỉ xét kiểu lặp, không xét StartDate/EndDate).
     public static bool Matches(RecurringTask rule, DateOnly day) => rule.Kind switch
     {
